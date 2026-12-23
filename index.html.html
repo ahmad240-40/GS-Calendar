@@ -1,0 +1,2807 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>التقويم الجصي (GS) • الميلادي • الهجري</title>
+
+  <!-- PWA & Mobile Web App Meta Tags -->
+  <meta name="application-name" content="التقويم الجصي GS" />
+  <meta name="apple-mobile-web-app-title" content="التقويم الجصي" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="description" content="التقويم الجصي (GS) والميلادي والهجري بتصميم مستوحى من تقويم سامسونج One UI" />
+
+  <!-- Crisp SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236C5CE7'/%3E%3Cstop offset='100%25' stop-color='%230072DE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='128' fill='url(%23g)'/%3E%3Crect x='96' y='88' width='48' height='72' rx='24' fill='%23FFFFFF' fill-opacity='0.9'/%3E%3Crect x='368' y='88' width='48' height='72' rx='24' fill='%23FFFFFF' fill-opacity='0.9'/%3E%3Ctext x='256' y='345' font-family='Inter,Arial,sans-serif' font-size='210' font-weight='800' fill='%23FFFFFF' text-anchor='middle'%3EGS%3C/text%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Cairo & Inter for sharp Arabic One UI look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
+            num: ['Inter', 'Cairo', 'sans-serif'],
+          },
+          colors: {
+            oneui: {
+              bg: '#F2F2F7',
+              card: '#FFFFFF',
+              darkBg: '#000000',
+              darkCard: '#17171A',
+              darkElevated: '#222226',
+              blue: '#0072DE',
+              gs: '#6C5CE7',
+              hijri: '#0F9D58',
+              coral: '#E5484D',
+              amber: '#E08E00',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* One UI Polish & Smooth Animations */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+      overscroll-behavior-y: none;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(128, 128, 140, 0.3);
+      border-radius: 999px;
+    }
+
+    /* Toggle Switch (Samsung One UI Style) */
+    .oneui-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .oneui-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .oneui-slider {
+      position: absolute;
+      inset: 0;
+      background-color: #CBD5E1;
+      border-radius: 999px;
+      transition: background-color 0.22s ease;
+    }
+    .dark .oneui-slider {
+      background-color: #3F3F46;
+    }
+    .oneui-slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .oneui-switch input:checked + .oneui-slider::before {
+      transform: translateX(20px);
+    }
+    .oneui-switch input:checked + .oneui-slider.gs-accent { background-color: #6C5CE7; }
+    .oneui-switch input:checked + .oneui-slider.greg-accent { background-color: #0072DE; }
+    .oneui-switch input:checked + .oneui-slider.hijri-accent { background-color: #0F9D58; }
+    .oneui-switch input:checked + .oneui-slider.default-accent { background-color: #0072DE; }
+
+    /* Drawer & Modal Animations */
+    .drawer-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cell selection ring */
+    .cell-selected {
+      box-shadow: inset 0 0 0 2px #0072DE;
+    }
+    .dark .cell-selected {
+      box-shadow: inset 0 0 0 2px #60A5FA;
+    }
+
+    /* Government Holiday Range Highlight (6–15 Kratos II) */
+    .gov-holiday-cell {
+      background-image: linear-gradient(135deg, rgba(245, 158, 11, 0.13) 0%, rgba(234, 88, 12, 0.08) 100%);
+    }
+    .dark .gov-holiday-cell {
+      background-image: linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, rgba(234, 88, 12, 0.1) 100%);
+    }
+
+    /* Ragnar sub-section soft borders */
+    .ragnar-p1 { border-top: 2px solid rgba(108, 92, 231, 0.45); }
+    .ragnar-p2 { border-top: 2px solid rgba(236, 72, 153, 0.45); }
+    .ragnar-p3 { border-top: 2px solid rgba(245, 158, 11, 0.55); }
+
+    /* Hide scrollbar for horizontal chips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+
+<body class="bg-oneui-bg dark:bg-oneui-darkBg text-slate-900 dark:text-slate-100 min-h-screen flex flex-col selection:bg-blue-500/20">
+
+  <!-- ===================== TOP HEADER (SAMSUNG ONE UI STYLE) ===================== -->
+  <header class="sticky top-0 z-30 bg-oneui-bg/95 dark:bg-oneui-darkBg/95 backdrop-blur-md border-b border-slate-200/70 dark:border-zinc-800/80">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 pt-2.5 pb-2">
+      <!-- Primary Row -->
+      <div class="flex items-center justify-between gap-2">
+        <!-- Right side (RTL): Menu + Month/Year Picker -->
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <button id="btnOpenDrawer" aria-label="القائمة" class="p-2.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-zinc-800 active:scale-95 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <button id="btnMonthYearTitle" class="flex flex-col items-start text-right px-2 py-1 rounded-2xl hover:bg-slate-200/60 dark:hover:bg-zinc-800/70 transition min-w-0">
+            <div class="flex items-center gap-1.5 max-w-full">
+              <h1 id="headerPrimaryTitle" class="text-lg sm:text-xl font-extrabold tracking-tight truncate">كريتوس الأول ١</h1>
+              <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+            <p id="headerSecondarySub" class="text-[11px] sm:text-xs text-slate-500 dark:text-zinc-400 truncate max-w-[220px] sm:max-w-md"></p>
+          </button>
+        </div>
+
+        <!-- Left side (RTL): Today Button + Tools -->
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <!-- Samsung Calendar Signature Today Icon -->
+          <button id="btnGoToday" title="الانتقال إلى اليوم" class="relative flex items-center justify-center w-9 h-9 rounded-xl border-2 border-slate-700 dark:border-zinc-300 hover:bg-slate-200/70 dark:hover:bg-zinc-800 active:scale-95 transition">
+            <span class="absolute -top-1 left-1.5 w-1 h-1.5 rounded-full bg-slate-700 dark:bg-zinc-300"></span>
+            <span class="absolute -top-1 right-1.5 w-1 h-1.5 rounded-full bg-slate-700 dark:bg-zinc-300"></span>
+            <span id="todayIconNumber" class="text-xs font-extrabold font-num leading-none pt-0.5">1</span>
+          </button>
+
+          <!-- Date Converter -->
+          <button id="btnOpenConverter" title="محوّل التواريخ الثلاثي" class="p-2.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-zinc-800 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+          </button>
+
+          <!-- Search -->
+          <button id="btnOpenSearch" title="بحث في المناسبات والأحداث" class="p-2.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-zinc-800 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button id="btnToggleTheme" title="تبديل الوضع الداكن/الفاتح" class="p-2.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-zinc-800 active:scale-95 transition">
+            <svg id="iconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="iconMoon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Secondary Row: Quick Calendar Visibility Chips + Navigation Arrows + Live GS Clock -->
+      <div class="mt-2 flex items-center justify-between gap-2 flex-wrap">
+        <!-- Quick Show/Hide Chips & Primary Switch -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button data-cal-toggle="gs" class="cal-chip flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition active:scale-95 border">
+            <span class="w-2 h-2 rounded-full bg-oneui-gs"></span>
+            <span>الجصي GS</span>
+            <span class="cal-eye text-[10px] opacity-80">●</span>
+          </button>
+          <button data-cal-toggle="greg" class="cal-chip flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition active:scale-95 border">
+            <span class="w-2 h-2 rounded-full bg-oneui-blue"></span>
+            <span>الميلادي</span>
+            <span class="cal-eye text-[10px] opacity-80">●</span>
+          </button>
+          <button data-cal-toggle="hijri" class="cal-chip flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition active:scale-95 border">
+            <span class="w-2 h-2 rounded-full bg-oneui-hijri"></span>
+            <span>الهجري</span>
+            <span class="cal-eye text-[10px] opacity-80">●</span>
+          </button>
+
+          <!-- Primary Calendar Selector Pill -->
+          <div class="h-4 w-[1px] bg-slate-300 dark:bg-zinc-700 mx-0.5 hidden sm:block"></div>
+          <button id="btnCyclePrimary" title="تغيير التقويم الرئيسي للشبكة" class="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white dark:bg-oneui-darkElevated border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-700 transition">
+            <span class="text-slate-400">الرئيسي:</span>
+            <span id="primaryCalBadge" class="text-oneui-gs">الجصي GS</span>
+          </button>
+        </div>
+
+        <!-- Period Prev / Next + Live GS Clock -->
+        <div class="flex items-center gap-1.5 mr-auto">
+          <button id="btnGsClockInfo" title="توقيت اليوم الجصي يبدأ الساعة 00:24 بتوقيت غرينتش" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-oneui-gs/10 text-oneui-gs dark:text-violet-300 text-[11px] font-bold font-num">
+            <span>🕒 GS</span>
+            <span id="liveGsClockText">00:00:00</span>
+          </button>
+
+          <div class="flex items-center bg-white dark:bg-oneui-darkCard rounded-full p-0.5 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
+            <button id="btnPrevPeriod" aria-label="السابق" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-90 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+            <button id="btnNextPeriod" aria-label="التالي" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-90 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- View Tabs Row (One UI Pill Switcher) -->
+      <div class="mt-2 flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <button data-view="month" class="view-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition">شهري</button>
+        <button data-view="week" class="view-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition">أسبوعي</button>
+        <button data-view="day" class="view-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition">يومي</button>
+        <button data-view="year" class="view-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition">سنوي</button>
+        <button data-view="holidays" class="view-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition">الأعياد والمناسبات</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN CONTENT AREA ===================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-2 sm:px-5 py-3 pb-24">
+    <!-- Ragnar Banner (Shown only when viewing GS Month 11 in Month view) -->
+    <div id="ragnarBanner" class="hidden mb-2.5 rounded-2xl bg-white dark:bg-oneui-darkCard border border-slate-200/80 dark:border-zinc-800 p-2.5 sm:px-4 shadow-sm fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="font-bold text-oneui-gs dark:text-violet-300 flex items-center gap-1.5">
+          <span>⚔️ شهر راغنر (٦٩ نهاراً)</span>
+          <span class="text-slate-400 font-normal hidden sm:inline">— مقسم لثلاثة أقسام:</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 font-bold">راغنر واحد (١–٢٠)</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-pink-500/15 text-pink-700 dark:text-pink-300 font-bold">راغنر اثنين (٢١–٥٠)</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold">أودين (٥١–٦٩)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Government Holiday Banner (Shown when viewing Kratos II) -->
+    <div id="govHolidayBanner" class="hidden mb-2.5 rounded-2xl bg-gradient-to-l from-amber-500/15 via-orange-500/10 to-rose-500/10 border border-amber-400/40 dark:border-amber-500/30 p-2.5 sm:px-4 fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-bold text-amber-800 dark:text-amber-300">🏛️ عطلة رسمية لكافة الجهات الحكومية: من ٦ كريتوس الثاني (عيد غدير ٢) إلى ١٥ كريتوس الثاني (عيد البش)</span>
+        <span class="text-[11px] text-amber-700/80 dark:text-amber-200/80">الفترة الوسطى (٧–١٤) عطلة حكومية</span>
+      </div>
+    </div>
+
+    <!-- Main Calendar Views Container -->
+    <div id="calendarViewContainer" class="w-full"></div>
+
+    <!-- Selected Day Bottom Agenda Panel (Shown in Month View like Samsung Calendar) -->
+    <section id="selectedDayPanel" class="mt-3 rounded-3xl bg-white dark:bg-oneui-darkCard border border-slate-200/70 dark:border-zinc-800/90 shadow-sm p-4 fade-in">
+      <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-100 dark:border-zinc-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 id="panelDayTitle" class="text-base sm:text-lg font-extrabold">الأربعاء</h2>
+            <span id="panelRelativeBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400"></span>
+          </div>
+          <div id="panelDateBadges" class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs"></div>
+        </div>
+        <button id="btnAddEventForSelected" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-oneui-blue text-white text-xs font-bold hover:brightness-110 active:scale-95 transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>حدث جديد</span>
+        </button>
+      </div>
+
+      <!-- Events List for Selected Day -->
+      <div id="panelEventsList" class="mt-3 space-y-2"></div>
+    </section>
+  </main>
+
+  <!-- ===================== SAMSUNG ONE UI FLOATING ACTION BUTTON ===================== -->
+  <button id="fabAddEvent" aria-label="إضافة حدث جديد" class="fixed bottom-5 left-5 z-30 w-14 h-14 rounded-full bg-oneui-blue text-white shadow-lg shadow-blue-500/35 flex items-center justify-center hover:brightness-110 active:scale-90 transition">
+    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5" />
+    </svg>
+  </button>
+
+  <!-- ===================== NAVIGATION DRAWER (SAMSUNG ONE UI SIDEBAR) ===================== -->
+  <div id="drawerBackdrop" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="sideDrawer" class="drawer-panel fixed top-0 right-0 z-50 h-full w-[86%] max-w-sm bg-oneui-bg dark:bg-oneui-darkCard shadow-2xl translate-x-full flex flex-col overflow-hidden rounded-l-3xl">
+    <!-- Drawer Header -->
+    <div class="p-5 pb-4 bg-white dark:bg-oneui-darkElevated border-b border-slate-200/70 dark:border-zinc-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-oneui-gs to-oneui-blue text-white flex items-center justify-center font-extrabold text-sm shadow">
+            GS
+          </div>
+          <div>
+            <h2 class="font-extrabold text-base leading-tight">التقويم الجصي الشامل</h2>
+            <p class="text-[11px] text-slate-500 dark:text-zinc-400">جصي • ميلادي • هجري</p>
+          </div>
+        </div>
+        <button id="btnCloseDrawer" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Live GS Clock Card inside Drawer -->
+      <div class="mt-3.5 p-3 rounded-2xl bg-oneui-gs/10 dark:bg-oneui-gs/20 border border-oneui-gs/20 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold text-oneui-gs dark:text-violet-300">الساعة الجصية الحية (00:24 GMT)</p>
+          <p id="drawerLiveGsDate" class="text-xs font-bold mt-0.5"></p>
+        </div>
+        <div class="text-left font-num">
+          <p id="drawerLiveGsClock" class="text-base font-extrabold text-oneui-gs dark:text-violet-300">00:00:00</p>
+          <p id="drawerCountdownText" class="text-[10px] text-slate-500 dark:text-zinc-400"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-4">
+      <!-- Views Section -->
+      <div class="bg-white dark:bg-oneui-darkElevated rounded-3xl p-2 shadow-sm">
+        <p class="px-3 pt-1.5 pb-1 text-[11px] font-bold text-slate-400">طريقة العرض</p>
+        <div class="grid grid-cols-2 gap-1">
+          <button data-drawer-view="month" class="drawer-view-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold hover:bg-slate-100 dark:hover:bg-zinc-700/60 transition">📅 شهري</button>
+          <button data-drawer-view="week" class="drawer-view-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold hover:bg-slate-100 dark:hover:bg-zinc-700/60 transition">📆 أسبوعي</button>
+          <button data-drawer-view="day" class="drawer-view-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold hover:bg-slate-100 dark:hover:bg-zinc-700/60 transition">📋 يومي</button>
+          <button data-drawer-view="year" class="drawer-view-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold hover:bg-slate-100 dark:hover:bg-zinc-700/60 transition">🗓️ سنوي</button>
+          <button data-drawer-view="holidays" class="drawer-view-btn col-span-2 flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold hover:bg-slate-100 dark:hover:bg-zinc-700/60 transition">🎉 جميع الأعياد والعطل والمناسبات</button>
+        </div>
+      </div>
+
+      <!-- Show / Hide Calendars -->
+      <div class="bg-white dark:bg-oneui-darkElevated rounded-3xl p-3.5 shadow-sm space-y-3">
+        <p class="text-[11px] font-bold text-slate-400">إظهار وإخفاء التقاويم</p>
+
+        <label class="flex items-center justify-between gap-2 cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-oneui-gs"></span>
+            <div>
+              <p class="text-sm font-bold leading-tight">التقويم الجصي (GS)</p>
+              <p class="text-[10px] text-slate-400">١١ شهراً • ٣٦٥ يوماً</p>
+            </div>
+          </div>
+          <span class="oneui-switch">
+            <input type="checkbox" id="toggleGS" />
+            <span class="oneui-slider gs-accent"></span>
+          </span>
+        </label>
+
+        <label class="flex items-center justify-between gap-2 cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-oneui-blue"></span>
+            <div>
+              <p class="text-sm font-bold leading-tight">التقويم الميلادي</p>
+              <p class="text-[10px] text-slate-400">كانون الثاني – كانون الأول</p>
+            </div>
+          </div>
+          <span class="oneui-switch">
+            <input type="checkbox" id="toggleGreg" />
+            <span class="oneui-slider greg-accent"></span>
+          </span>
+        </label>
+
+        <label class="flex items-center justify-between gap-2 cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-oneui-hijri"></span>
+            <div>
+              <p class="text-sm font-bold leading-tight">التقويم الهجري</p>
+              <p class="text-[10px] text-slate-400">محرم – ذو الحجة (أم القرى)</p>
+            </div>
+          </div>
+          <span class="oneui-switch">
+            <input type="checkbox" id="toggleHijri" />
+            <span class="oneui-slider hijri-accent"></span>
+          </span>
+        </label>
+      </div>
+
+      <!-- Primary Calendar Grid Selector -->
+      <div class="bg-white dark:bg-oneui-darkElevated rounded-3xl p-3.5 shadow-sm">
+        <p class="text-[11px] font-bold text-slate-400 mb-2.5">التقويم الرئيسي للشبكة</p>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-primary-cal="gs" class="primary-cal-btn py-2 px-2 rounded-2xl text-xs font-bold border transition">الجصي GS</button>
+          <button data-primary-cal="greg" class="primary-cal-btn py-2 px-2 rounded-2xl text-xs font-bold border transition">الميلادي</button>
+          <button data-primary-cal="hijri" class="primary-cal-btn py-2 px-2 rounded-2xl text-xs font-bold border transition">الهجري</button>
+        </div>
+      </div>
+
+      <!-- Settings: Hijri Offset, Week Start, Show Holidays -->
+      <div class="bg-white dark:bg-oneui-darkElevated rounded-3xl p-3.5 shadow-sm space-y-3.5">
+        <p class="text-[11px] font-bold text-slate-400">إعدادات التقويم</p>
+
+        <!-- Show Built-in Holidays -->
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-xs font-bold">إظهار الأعياد وأعياد الميلاد</span>
+          <span class="oneui-switch">
+            <input type="checkbox" id="toggleHolidays" />
+            <span class="oneui-slider default-accent"></span>
+          </span>
+        </label>
+
+        <!-- Hijri Adjustment -->
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-zinc-700/70">
+          <div>
+            <p class="text-xs font-bold">تعديل التاريخ الهجري</p>
+            <p class="text-[10px] text-slate-400">حسب رؤية الهلال</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full p-1">
+            <button id="btnHijriMinus" class="w-7 h-7 rounded-full bg-white dark:bg-zinc-700 font-bold text-sm shadow-sm active:scale-90">-</button>
+            <span id="hijriOffsetLabel" class="w-8 text-center text-xs font-extrabold font-num">0</span>
+            <button id="btnHijriPlus" class="w-7 h-7 rounded-full bg-white dark:bg-zinc-700 font-bold text-sm shadow-sm active:scale-90">+</button>
+          </div>
+        </div>
+
+        <!-- Week Start Day -->
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-zinc-700/70">
+          <p class="text-xs font-bold">بداية الأسبوع</p>
+          <select id="selectWeekStart" class="text-xs font-bold bg-slate-100 dark:bg-zinc-800 rounded-xl px-2.5 py-1.5 outline-none">
+            <option value="6">السبت</option>
+            <option value="0">الأحد</option>
+            <option value="1">الإثنين</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Install Web App Button -->
+      <button id="btnInstallApp" class="w-full py-3 px-4 rounded-3xl bg-oneui-blue text-white font-bold text-xs shadow-md flex items-center justify-between active:scale-98 transition">
+        <span>📲 تثبيت التطبيق على الهاتف (Web App)</span>
+        <span>←</span>
+      </button>
+
+      <!-- GS Info Guide Button -->
+      <button id="btnOpenGsGuide" class="w-full py-3 px-4 rounded-3xl bg-gradient-to-l from-oneui-gs to-indigo-600 text-white font-bold text-xs shadow-md flex items-center justify-between active:scale-98 transition">
+        <span>📖 دليل شهور وقواعد التقويم الجصي (GS)</span>
+        <span>←</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================== MODAL: INSTALL WEB APP GUIDE ===================== -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full max-w-md bg-white dark:bg-oneui-darkCard rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+        <h3 class="font-extrabold text-base">📲 تثبيت التقويم كتطبيق على الهاتف</h3>
+        <button data-close-modal="installModal" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs sm:text-sm">
+        <button id="btnNativeInstallPrompt" class="hidden w-full py-3 rounded-2xl bg-oneui-blue text-white font-extrabold text-sm shadow hover:brightness-110 transition">
+          ⚡ تثبيت مباشر الآن
+        </button>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-oneui-darkElevated border border-slate-100 dark:border-zinc-800 space-y-1.5">
+          <p class="font-extrabold text-oneui-blue dark:text-blue-300">📱 أجهزة سامسونج وأندرويد (Chrome / Samsung Internet)</p>
+          <p class="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+            افتح رابط الموقع من المتصفح، اضغط على زر القائمة <strong>(⋮ أو ☰)</strong>، ثم اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-oneui-darkElevated border border-slate-100 dark:border-zinc-800 space-y-1.5">
+          <p class="font-extrabold text-slate-800 dark:text-white">🍎 أجهزة آيفون (Safari)</p>
+          <p class="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+            افتح رابط الموقع في متصفح <strong>Safari</strong>، اضغط على زر المشاركة في الأسفل <strong>(↑)</strong>، ثم اختر <strong>«إضافة إلى الصفحة الرئيسية» (Add to Home Screen)</strong>.
+          </p>
+        </div>
+
+        <p class="text-[11px] text-slate-400 text-center">بعد التثبيت سيظهر التطبيق بأيقونة <strong>GS</strong> ويعمل بملء الشاشة كالتطبيقات الأصلية تماماً.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: ADD / EDIT EVENT ===================== -->
+  <div id="eventModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full max-w-md bg-white dark:bg-oneui-darkCard rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+        <h3 id="eventModalTitle" class="font-extrabold text-base">حدث جديد</h3>
+        <button data-close-modal="eventModal" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800">✕</button>
+      </div>
+
+      <form id="eventForm" class="p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="eventIdInput" />
+        <input type="hidden" id="eventDayIndexInput" />
+
+        <!-- Selected Date Banner -->
+        <div id="eventModalDateSummary" class="p-3 rounded-2xl bg-slate-100 dark:bg-zinc-800/80 text-xs space-y-1"></div>
+
+        <!-- Title -->
+        <div>
+          <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-zinc-300">عنوان الحدث</label>
+          <input id="eventTitleInput" type="text" required placeholder="مثال: اجتماع، تذكير، سهرة..." class="w-full px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 border border-transparent focus:border-oneui-blue outline-none text-sm font-semibold" />
+        </div>
+
+        <!-- Time & Recurrence -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-zinc-300">الوقت (اختياري)</label>
+            <input id="eventTimeInput" type="time" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-sm font-num outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-zinc-300">تكرار سنوي</label>
+            <select id="eventRepeatInput" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold outline-none">
+              <option value="none">بدون تكرار</option>
+              <option value="gs">سنوياً (جصي GS)</option>
+              <option value="greg">سنوياً (ميلادي)</option>
+              <option value="hijri">سنوياً (هجري)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Samsung Stickers -->
+        <div>
+          <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-zinc-300">ملصق (Sticker)</label>
+          <div id="stickerPicker" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Color Tag -->
+        <div>
+          <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-zinc-300">لون الحدث</label>
+          <div id="colorPicker" class="flex items-center gap-2.5"></div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-zinc-300">ملاحظات</label>
+          <textarea id="eventNotesInput" rows="2" placeholder="أضف تفاصيل إضافية..." class="w-full px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 outline-none text-sm resize-none"></textarea>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2 pt-2">
+          <button type="submit" class="flex-1 py-3 rounded-2xl bg-oneui-blue text-white font-bold text-sm shadow hover:brightness-110 active:scale-98 transition">حفظ الحدث</button>
+          <button type="button" id="btnDeleteEvent" class="hidden px-4 py-3 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-sm hover:bg-rose-500/25 transition">حذف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: THREE-WAY DATE CONVERTER ===================== -->
+  <div id="converterModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-white dark:bg-oneui-darkCard rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+        <h3 class="font-extrabold text-base">🔄 محوّل التواريخ الثلاثي</h3>
+        <button data-close-modal="converterModal" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <!-- Source Calendar Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-zinc-800">
+          <button data-conv-src="gs" class="conv-src-btn py-2 rounded-xl text-xs font-bold transition">من الجصي GS</button>
+          <button data-conv-src="greg" class="conv-src-btn py-2 rounded-xl text-xs font-bold transition">من الميلادي</button>
+          <button data-conv-src="hijri" class="conv-src-btn py-2 rounded-xl text-xs font-bold transition">من الهجري</button>
+        </div>
+
+        <!-- Inputs -->
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">اليوم</label>
+            <input id="convDay" type="number" min="1" max="69" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 font-num font-bold text-sm outline-none text-center" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">الشهر</label>
+            <select id="convMonth" class="w-full px-2 py-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 font-bold text-xs outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">السنة</label>
+            <input id="convYear" type="number" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 font-num font-bold text-sm outline-none text-center" />
+          </div>
+        </div>
+
+        <!-- Result Card -->
+        <div id="convResultCard" class="p-4 rounded-3xl bg-slate-50 dark:bg-oneui-darkElevated border border-slate-200/80 dark:border-zinc-700 space-y-2.5"></div>
+
+        <button id="btnJumpConverted" class="w-full py-3 rounded-2xl bg-oneui-blue text-white font-bold text-sm shadow hover:brightness-110 active:scale-98 transition">
+          الانتقال إلى هذا التاريخ في التقويم
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: QUICK JUMP MONTH/YEAR ===================== -->
+  <div id="jumpModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full max-w-md bg-white dark:bg-oneui-darkCard rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+        <h3 id="jumpModalTitle" class="font-extrabold text-base">انتقال سريع</h3>
+        <button data-close-modal="jumpModal" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex items-center justify-center gap-4">
+          <button id="jumpYearPrev" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-zinc-800 font-bold text-lg">→</button>
+          <span id="jumpYearDisplay" class="text-2xl font-extrabold font-num min-w-[90px] text-center">1</span>
+          <button id="jumpYearNext" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-zinc-800 font-bold text-lg">←</button>
+        </div>
+        <div id="jumpMonthsGrid" class="grid grid-cols-3 gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: SEARCH ===================== -->
+  <div id="searchModal" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/55 backdrop-blur-xs p-3 sm:p-6">
+    <div class="w-full max-w-lg bg-white dark:bg-oneui-darkCard rounded-3xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col mt-8 fade-in">
+      <div class="p-3.5 border-b border-slate-100 dark:border-zinc-800 flex items-center gap-2">
+        <svg class="w-5 h-5 text-slate-400 shrink-0 mr-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <input id="searchInput" type="text" placeholder="ابحث عن عيد (الغدير، البش، الجبن، غدير...) أو حدث..." class="flex-1 bg-transparent outline-none text-sm font-semibold py-1" />
+        <button data-close-modal="searchModal" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800">✕</button>
+      </div>
+      <div id="searchResults" class="p-3.5 overflow-y-auto space-y-2 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: GS CALENDAR GUIDE ===================== -->
+  <div id="gsGuideModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full max-w-xl bg-white dark:bg-oneui-darkCard rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-oneui-gs dark:text-violet-300">📖 دليل التقويم الجصي (GS Calendar)</h3>
+        <button data-close-modal="gsGuideModal" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-2xl bg-violet-500/10 border border-violet-500/20">
+            <p class="font-bold text-oneui-gs dark:text-violet-300">🗓️ رأس السنة الأولى</p>
+            <p class="mt-1">١٠ كانون الثاني ٢٠٢٤ م = ١ كريتوس الأول، السنة ١ جصية (GS).</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20">
+            <p class="font-bold text-oneui-blue dark:text-blue-300">⏰ بدء اليوم الجديد</p>
+            <p class="mt-1">يبدأ اليوم الجصي رسمياً الساعة <strong>00:24</strong> حسب توقيت غرينتش (GMT).</p>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-extrabold mb-2">شهور السنة الجصية (١١ شهراً • ٣٦٥ يوماً):</h4>
+          <div id="gsGuideMonthsList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1">
+          <p class="font-extrabold text-amber-800 dark:text-amber-300">🎉 أبرز الأعياد والعطل الرسمية:</p>
+          <ul class="list-disc list-inside space-y-1 text-xs">
+            <li><strong>عيد الغدير:</strong> ١٨ ذو الحجة (حسب التقويم الهجري — يُحتفل به مع العلوية).</li>
+            <li><strong>عيد غدير ٢:</strong> ٦ كريتوس الثاني • <strong>عيد البش:</strong> ١٥ كريتوس الثاني (الفترة بينهما عطلة لكافة الجهات الحكومية).</li>
+            <li><strong>عيد الجبن:</strong> ٢٨ بدر الثاني • <strong>عيد الضراط:</strong> ٢٦ ريوك.</li>
+            <li><strong>أعياد الميلاد (ميلادي):</strong> غدير (١٧ شباط)، بشار (٢٦ شباط)، جهني (٨ أيار)، أحمد (١٩ حزيران).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST NOTIFICATION ===================== -->
+  <div id="toastBox" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200 whitespace-nowrap"></div>
+
+  <!-- ===================== APPLICATION JAVASCRIPT ===================== -->
+  <script>
+    'use strict';
+
+    /* =====================================================================
+     * 1. CONSTANTS & CALENDAR DEFINITIONS
+     * ===================================================================== */
+
+    const MS_PER_DAY = 86400000;
+    const GS_DAY_START_OFFSET_MS = 24 * 60 * 1000;
+    const EPOCH_UTC_DAYS = Math.floor(Date.UTC(2024, 0, 10) / MS_PER_DAY);
+
+    const WEEKDAYS_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const WEEKDAYS_SHORT = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+
+    const GREG_MONTHS_AR = [
+      'كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران',
+      'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'
+    ];
+
+    const HIJRI_MONTHS_AR = [
+      'محرم', 'صفر', 'ربيع الأول', 'ربيع الثاني', 'جمادى الأولى', 'جمادى الآخرة',
+      'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'
+    ];
+
+    const GS_MONTHS = [
+      { index: 0,  num: 1,  name: 'كريتوس الأول',  short: 'كريتوس ١',  group: 'كريتوس',  days: 32, startDoy: 0   },
+      { index: 1,  num: 2,  name: 'كريتوس الثاني', short: 'كريتوس ٢',  group: 'كريتوس',  days: 29, startDoy: 32  },
+      { index: 2,  num: 3,  name: 'بدر الأول',     short: 'بدر ١',     group: 'بدر',     days: 30, startDoy: 61  },
+      { index: 3,  num: 4,  name: 'بدر الثاني',    short: 'بدر ٢',     group: 'بدر',     days: 30, startDoy: 91  },
+      { index: 4,  num: 5,  name: 'كيرا',          short: 'كيرا',      group: 'كيرا',    days: 20, startDoy: 121 },
+      { index: 5,  num: 6,  name: 'ريوك',          short: 'ريوك',      group: 'كيرا',    days: 37, startDoy: 141 },
+      { index: 6,  num: 7,  name: 'بدر ٢ الأول',   short: 'بدر٢-١',    group: 'بدر ٢',   days: 31, startDoy: 178 },
+      { index: 7,  num: 8,  name: 'بدر ٢ الثاني',  short: 'بدر٢-٢',    group: 'بدر ٢',   days: 29, startDoy: 209 },
+      { index: 8,  num: 9,  name: 'كريتوس ٢',      short: 'كريتوس٢',   group: 'كريتوس ٢',days: 30, startDoy: 238 },
+      { index: 9,  num: 10, name: 'كيرا ٢',        short: 'كيرا٢',     group: 'كيرا ٢',  days: 28, startDoy: 268 },
+      {
+        index: 10, num: 11, name: 'راغنر',         short: 'راغنر',     group: 'راغنر',   days: 69, startDoy: 296,
+        subParts: [
+          { id: 1, name: 'راغنر ١', fullName: 'راغنر واحد',  start: 1,  end: 20, days: 20, badgeClass: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', cellClass: 'ragnar-p1' },
+          { id: 2, name: 'راغنر ٢', fullName: 'راغنر اثنين', start: 21, end: 50, days: 30, badgeClass: 'bg-pink-500/15 text-pink-700 dark:text-pink-300',       cellClass: 'ragnar-p2' },
+          { id: 3, name: 'أودين',   fullName: 'أودين',       start: 51, end: 69, days: 19, badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',    cellClass: 'ragnar-p3' }
+        ]
+      }
+    ];
+
+    const EVENT_STICKERS = ['📌', '🎉', '🎂', '⭐', '💼', '🕌', '🏛️', '🧀', '⚔️', '❤️', '✈️', '☕', '⚽', '🎁'];
+    const EVENT_COLORS = ['#0072DE', '#6C5CE7', '#0F9D58', '#E5484D', '#E08E00', '#EC4899', '#0EA5E9', '#64748B'];
+
+    /* =====================================================================
+     * 2. APPLICATION STATE
+     * ===================================================================== */
+
+    const STORAGE_KEY = 'gs_samsung_calendar_v2';
+
+    const state = {
+      primaryCal: 'gs',
+      showGS: true,
+      showGreg: true,
+      showHijri: true,
+      showHolidays: true,
+      hijriOffset: 0,
+      weekStart: 6,
+      theme: 'system',
+      view: 'month',
+      selectedDayIndex: 0,
+      gsCursor:    { year: 1, month: 0 },
+      gregCursor:  { year: 2024, month: 0 },
+      hijriCursor: { year: 1445, month: 6 },
+      convSource: 'gs',
+      convLastDayIndex: 0,
+      jumpYear: 1,
+      userEvents: []
+    };
+
+    /* =====================================================================
+     * 3. CORE DATE CONVERSION ENGINE (GS <-> DAY INDEX <-> GREG <-> HIJRI)
+     * ===================================================================== */
+
+    function getLiveTodayDayIndex() {
+      const shiftedMs = Date.now() - GS_DAY_START_OFFSET_MS;
+      const utcDays = Math.floor(shiftedMs / MS_PER_DAY);
+      return utcDays - EPOCH_UTC_DAYS;
+    }
+
+    function dayIndexToWeekday(dayIndex) {
+      const utcDays = EPOCH_UTC_DAYS + dayIndex;
+      return new Date(utcDays * MS_PER_DAY).getUTCDay();
+    }
+
+    function dayIndexToGS(dayIndex) {
+      const yearIdx = Math.floor(dayIndex / 365);
+      const doy = ((dayIndex % 365) + 365) % 365;
+      const year = yearIdx >= 0 ? yearIdx + 1 : yearIdx;
+
+      let monthObj = GS_MONTHS[10];
+      for (let i = 0; i < GS_MONTHS.length; i++) {
+        const m = GS_MONTHS[i];
+        if (doy >= m.startDoy && doy < m.startDoy + m.days) {
+          monthObj = m;
+          break;
+        }
+      }
+
+      const day = doy - monthObj.startDoy + 1;
+      let subPart = null;
+      let subDay = day;
+
+      if (monthObj.subParts) {
+        for (const sp of monthObj.subParts) {
+          if (day >= sp.start && day <= sp.end) {
+            subPart = sp;
+            subDay = day - sp.start + 1;
+            break;
+          }
+        }
+      }
+
+      return {
+        year,
+        month: monthObj.index,
+        monthNum: monthObj.num,
+        monthName: monthObj.name,
+        monthShort: monthObj.short,
+        group: monthObj.group,
+        day,
+        doy: doy + 1,
+        subPart,
+        subDay
+      };
+    }
+
+    function gsToDayIndex(year, monthIndex, day) {
+      const safeYear = year === 0 ? 1 : year;
+      const yearIdx = safeYear > 0 ? safeYear - 1 : safeYear;
+      const m = GS_MONTHS[Math.max(0, Math.min(10, monthIndex))];
+      const safeDay = Math.max(1, Math.min(m.days, day));
+      return yearIdx * 365 + m.startDoy + (safeDay - 1);
+    }
+
+    function dayIndexToGreg(dayIndex) {
+      const utcDays = EPOCH_UTC_DAYS + dayIndex;
+      const d = new Date(utcDays * MS_PER_DAY);
+      const year = d.getUTCFullYear();
+      const month = d.getUTCMonth();
+      const day = d.getUTCDate();
+      return {
+        year,
+        month,
+        monthNum: month + 1,
+        monthName: GREG_MONTHS_AR[month],
+        day
+      };
+    }
+
+    function gregToDayIndex(year, monthIndex, day) {
+      const utcDays = Math.floor(Date.UTC(year, monthIndex, day) / MS_PER_DAY);
+      return utcDays - EPOCH_UTC_DAYS;
+    }
+
+    function getGregMonthDays(year, monthIndex) {
+      return new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+    }
+
+    const hijriCache = new Map();
+    let umalquraFormatter = null;
+
+    try {
+      umalquraFormatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        timeZone: 'UTC'
+      });
+      const testParts = umalquraFormatter.formatToParts(new Date(Date.UTC(2024, 0, 10)));
+      const hasYear = testParts.some(p => p.type === 'year' && parseInt(p.value, 10) > 1300 && parseInt(p.value, 10) < 1600);
+      if (!hasYear) umalquraFormatter = null;
+    } catch (e) {
+      umalquraFormatter = null;
+    }
+
+    function utcDaysToHijriTabular(utcDays) {
+      const jd = utcDays + 2440588;
+      let l = jd - 1948440 + 10632;
+      const n = Math.floor((l - 1) / 10631);
+      l = l - 10631 * n + 354;
+      const j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719))
+              + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+      l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50))
+            - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+      const monthNum = Math.floor((24 * l) / 709);
+      const day = l - Math.floor((709 * monthNum) / 24);
+      const year = 30 * n + j - 30;
+      return { year, month: monthNum - 1, monthNum, day };
+    }
+
+    function dayIndexToHijri(dayIndex, offsetOverride) {
+      const adj = typeof offsetOverride === 'number' ? offsetOverride : state.hijriOffset;
+      const key = `${dayIndex}:${adj}`;
+      if (hijriCache.has(key)) return hijriCache.get(key);
+
+      const utcDays = EPOCH_UTC_DAYS + dayIndex + adj;
+      let year, month, day;
+
+      if (umalquraFormatter) {
+        try {
+          const parts = umalquraFormatter.formatToParts(new Date(utcDays * MS_PER_DAY));
+          year = parseInt(parts.find(p => p.type === 'year').value, 10);
+          month = parseInt(parts.find(p => p.type === 'month').value, 10) - 1;
+          day = parseInt(parts.find(p => p.type === 'day').value, 10);
+        } catch (err) {
+          const fb = utcDaysToHijriTabular(utcDays);
+          year = fb.year; month = fb.month; day = fb.day;
+        }
+      } else {
+        const fb = utcDaysToHijriTabular(utcDays);
+        year = fb.year; month = fb.month; day = fb.day;
+      }
+
+      const result = {
+        year,
+        month,
+        monthNum: month + 1,
+        monthName: HIJRI_MONTHS_AR[month] || '',
+        day
+      };
+
+      if (hijriCache.size > 15000) hijriCache.clear();
+      hijriCache.set(key, result);
+      return result;
+    }
+
+    function hijriToDayIndex(hYear, hMonth, hDay) {
+      const approxUtcDays = Math.floor((11 * hYear + 3) / 30) + 354 * hYear + 30 * hMonth
+        - Math.floor((hMonth + 1) / 2) + hDay + 1948440 - 385 - 2440588 - state.hijriOffset;
+      let guess = approxUtcDays - EPOCH_UTC_DAYS;
+
+      for (let iter = 0; iter < 40; iter++) {
+        const cur = dayIndexToHijri(guess);
+        const curOrd = cur.year * 355 + cur.month * 30 + cur.day;
+        const tgtOrd = hYear * 355 + hMonth * 30 + hDay;
+        if (cur.year === hYear && cur.month === hMonth && cur.day === hDay) return guess;
+        const diff = tgtOrd - curOrd;
+        if (diff === 0) break;
+        guess += Math.max(-15, Math.min(15, diff > 0 ? Math.max(1, Math.floor(diff / 2)) : Math.min(-1, Math.ceil(diff / 2))));
+      }
+
+      for (let d = -35; d <= 35; d++) {
+        const c = dayIndexToHijri(guess + d);
+        if (c.year === hYear && c.month === hMonth && c.day === hDay) return guess + d;
+      }
+      return guess;
+    }
+
+    function getHijriMonthSpan(hYear, hMonth) {
+      const startIdx = hijriToDayIndex(hYear, hMonth, 1);
+      let length = 29;
+      const d30 = dayIndexToHijri(startIdx + 29);
+      if (d30.year === hYear && d30.month === hMonth) length = 30;
+      return { startIdx, length };
+    }
+
+    /* =====================================================================
+     * 4. FORMATTING HELPERS
+     * ===================================================================== */
+
+    function formatGSDate(gs, includeSub = true) {
+      const yLabel = gs.year > 0 ? `${gs.year} جصية` : `${gs.year} ق.ج`;
+      if (gs.subPart && includeSub) {
+        return `${gs.subDay} ${gs.subPart.fullName} (راغنر ${gs.day}) • ${yLabel}`;
+      }
+      return `${gs.day} ${gs.monthName} ${yLabel}`;
+    }
+
+    function formatGregDate(gr) {
+      return `${gr.day} ${gr.monthName} ${gr.year} م`;
+    }
+
+    function formatHijriDate(hi) {
+      return `${hi.day} ${hi.monthName} ${hi.year} هـ`;
+    }
+
+    /* =====================================================================
+     * 5. HOLIDAYS, OCCASIONS & USER EVENTS ENGINE
+     * ===================================================================== */
+
+    function getBuiltInHolidaysForDay(dayIndex) {
+      if (!state.showHolidays) return [];
+      const gs = dayIndexToGS(dayIndex);
+      const gr = dayIndexToGreg(dayIndex);
+      const hi = dayIndexToHijri(dayIndex);
+      const list = [];
+
+      if (gs.month === 0 && gs.day === 1) {
+        list.push({
+          id: 'gs-new-year',
+          title: `رأس السنة الجصية (${gs.year} GS)`,
+          sticker: '🎆',
+          color: '#6C5CE7',
+          category: 'عيد جصي',
+          calendar: 'gs',
+          notes: 'بداية السنة الجصية الجديدة (تبدأ السنة الأولى في ١٠ / ١ / ٢٠٢٤ م عند الساعة 00:24 بتوقيت غرينتش).'
+        });
+      }
+
+      if (hi.month === 11 && hi.day === 18) {
+        list.push({
+          id: 'eid-ghadeer-hijri',
+          title: 'عيد الغدير',
+          sticker: '🕌',
+          color: '#0F9D58',
+          category: 'عيد هجري',
+          calendar: 'hijri',
+          notes: 'يؤخذ حسب التقويم الهجري (١٨ ذو الحجة) ويُحتفل به مع العلوية.'
+        });
+      }
+
+      if (gs.month === 1 && gs.day === 6) {
+        list.push({
+          id: 'eid-ghadeer-2',
+          title: 'عيد غدير ٢',
+          sticker: '🌟',
+          color: '#6C5CE7',
+          category: 'عيد جصي',
+          calendar: 'gs',
+          isGovRange: true,
+          notes: 'المزيد مع غدير.. الموافق ٦ كريتوس الثاني، وتبدأ بعده فترة العطلة الرسمية حتى عيد البش.'
+        });
+      }
+
+      if (gs.month === 1 && gs.day >= 7 && gs.day <= 14) {
+        list.push({
+          id: 'gov-holiday-span',
+          title: 'عطلة رسمية لكافة الجهات الحكومية',
+          sticker: '🏛️',
+          color: '#E08E00',
+          category: 'عطلة رسمية',
+          calendar: 'gs',
+          isGovRange: true,
+          notes: `الفترة الوسطى بين عيد غدير ٢ (٦ كريتوس الثاني) وعيد البش (١٥ كريتوس الثاني) — اليوم ${gs.day - 6} من أصل ٨ أيام عطلة حكومية.`
+        });
+      }
+
+      if (gs.month === 1 && gs.day === 15) {
+        list.push({
+          id: 'eid-al-bish',
+          title: 'عيد البش',
+          sticker: '🎊',
+          color: '#6C5CE7',
+          category: 'عيد جصي',
+          calendar: 'gs',
+          isGovRange: true,
+          notes: 'الموافق ١٥ كريتوس الثاني (ختام فترة العطلة الحكومية الممتدة من عيد غدير ٢).'
+        });
+      }
+
+      if (gs.month === 3 && gs.day === 28) {
+        list.push({
+          id: 'eid-al-jibn',
+          title: 'عيد الجبن',
+          sticker: '🧀',
+          color: '#D97706',
+          category: 'عيد جصي',
+          calendar: 'gs',
+          notes: 'الموافق ٢٨ بدر الثاني حسب التقويم الجصي.'
+        });
+      }
+
+      if (gs.month === 5 && gs.day === 26) {
+        list.push({
+          id: 'eid-al-dharat',
+          title: 'عيد الضراط',
+          sticker: '💨',
+          color: '#8B5CF6',
+          category: 'عيد جصي',
+          calendar: 'gs',
+          notes: 'الموافق ٢٦ ريوك (الشهر السادس من التقويم الجصي).'
+        });
+      }
+
+      if (gr.month === 1 && gr.day === 17) {
+        list.push({
+          id: 'bday-ghadeer',
+          title: 'عيد ميلاد غدير',
+          sticker: '🎂',
+          color: '#EC4899',
+          category: 'عيد ميلاد',
+          calendar: 'greg',
+          notes: '١٧ شباط (ميلادي) — كل عام وغدير بألف خير!'
+        });
+      }
+      if (gr.month === 1 && gr.day === 26) {
+        list.push({
+          id: 'bday-bashar',
+          title: 'عيد ميلاد بشار',
+          sticker: '🎂',
+          color: '#0072DE',
+          category: 'عيد ميلاد',
+          calendar: 'greg',
+          notes: '٢٦ شباط (ميلادي) — كل عام وبشار بألف خير!'
+        });
+      }
+      if (gr.month === 4 && gr.day === 8) {
+        list.push({
+          id: 'bday-juhani',
+          title: 'عيد ميلاد جهني',
+          sticker: '🎂',
+          color: '#0EA5E9',
+          category: 'عيد ميلاد',
+          calendar: 'greg',
+          notes: '٨ أيار (ميلادي) — كل عام وجهني بألف خير!'
+        });
+      }
+      if (gr.month === 5 && gr.day === 19) {
+        list.push({
+          id: 'bday-ahmad',
+          title: 'عيد ميلاد أحمد',
+          sticker: '🎂',
+          color: '#E5484D',
+          category: 'عيد ميلاد',
+          calendar: 'greg',
+          notes: '١٩ حزيران (ميلادي) — كل عام وأحمد بألف خير!'
+        });
+      }
+
+      return list;
+    }
+
+    function isGovHolidaySpan(dayIndex) {
+      if (!state.showHolidays) return false;
+      const gs = dayIndexToGS(dayIndex);
+      return gs.month === 1 && gs.day >= 6 && gs.day <= 15;
+    }
+
+    function getUserEventsForDay(dayIndex) {
+      if (!state.userEvents.length) return [];
+      const gs = dayIndexToGS(dayIndex);
+      const gr = dayIndexToGreg(dayIndex);
+      const hi = dayIndexToHijri(dayIndex);
+
+      return state.userEvents.filter(ev => {
+        if (ev.repeat === 'none') return ev.dayIndex === dayIndex;
+        if (ev.repeat === 'gs') {
+          const orig = dayIndexToGS(ev.dayIndex);
+          return orig.month === gs.month && orig.day === gs.day;
+        }
+        if (ev.repeat === 'greg') {
+          const orig = dayIndexToGreg(ev.dayIndex);
+          return orig.month === gr.month && orig.day === gr.day;
+        }
+        if (ev.repeat === 'hijri') {
+          const orig = dayIndexToHijri(ev.dayIndex);
+          return orig.month === hi.month && orig.day === hi.day;
+        }
+        return false;
+      });
+    }
+
+    function getAllEventsForDay(dayIndex) {
+      return [
+        ...getBuiltInHolidaysForDay(dayIndex).map(h => ({ ...h, isBuiltIn: true })),
+        ...getUserEventsForDay(dayIndex).map(u => ({ ...u, isBuiltIn: false }))
+      ];
+    }
+
+    /* =====================================================================
+     * 6. PERSISTENCE (LOCAL STORAGE)
+     * ===================================================================== */
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (typeof saved.primaryCal === 'string') state.primaryCal = saved.primaryCal;
+        if (typeof saved.showGS === 'boolean') state.showGS = saved.showGS;
+        if (typeof saved.showGreg === 'boolean') state.showGreg = saved.showGreg;
+        if (typeof saved.showHijri === 'boolean') state.showHijri = saved.showHijri;
+        if (typeof saved.showHolidays === 'boolean') state.showHolidays = saved.showHolidays;
+        if (typeof saved.hijriOffset === 'number') state.hijriOffset = Math.max(-2, Math.min(2, saved.hijriOffset));
+        if (typeof saved.weekStart === 'number') state.weekStart = saved.weekStart;
+        if (typeof saved.theme === 'string') state.theme = saved.theme;
+        if (Array.isArray(saved.userEvents)) state.userEvents = saved.userEvents;
+      } catch (e) {}
+      ensureAtLeastOneCalendarVisible();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          primaryCal: state.primaryCal,
+          showGS: state.showGS,
+          showGreg: state.showGreg,
+          showHijri: state.showHijri,
+          showHolidays: state.showHolidays,
+          hijriOffset: state.hijriOffset,
+          weekStart: state.weekStart,
+          theme: state.theme,
+          userEvents: state.userEvents
+        }));
+      } catch (e) {}
+    }
+
+    function ensureAtLeastOneCalendarVisible() {
+      if (!state.showGS && !state.showGreg && !state.showHijri) {
+        state.showGS = true;
+      }
+      const isPrimaryVisible =
+        (state.primaryCal === 'gs' && state.showGS) ||
+        (state.primaryCal === 'greg' && state.showGreg) ||
+        (state.primaryCal === 'hijri' && state.showHijri);
+
+      if (!isPrimaryVisible) {
+        if (state.showGS) state.primaryCal = 'gs';
+        else if (state.showGreg) state.primaryCal = 'greg';
+        else state.primaryCal = 'hijri';
+      }
+    }
+
+    /* =====================================================================
+     * 7. CURSORS & NAVIGATION
+     * ===================================================================== */
+
+    function syncCursorsToDayIndex(dayIndex) {
+      const gs = dayIndexToGS(dayIndex);
+      const gr = dayIndexToGreg(dayIndex);
+      const hi = dayIndexToHijri(dayIndex);
+      state.gsCursor = { year: gs.year, month: gs.month };
+      state.gregCursor = { year: gr.year, month: gr.month };
+      state.hijriCursor = { year: hi.year, month: hi.month };
+    }
+
+    function navigatePeriod(delta) {
+      if (state.view === 'day') {
+        state.selectedDayIndex += delta;
+        syncCursorsToDayIndex(state.selectedDayIndex);
+      } else if (state.view === 'week') {
+        state.selectedDayIndex += delta * 7;
+        syncCursorsToDayIndex(state.selectedDayIndex);
+      } else if (state.view === 'year' || state.view === 'holidays') {
+        if (state.primaryCal === 'gs') {
+          let y = state.gsCursor.year + delta;
+          if (y === 0) y = delta > 0 ? 1 : -1;
+          state.gsCursor.year = y;
+          state.selectedDayIndex = gsToDayIndex(y, state.gsCursor.month, 1);
+        } else if (state.primaryCal === 'greg') {
+          state.gregCursor.year += delta;
+          state.selectedDayIndex = gregToDayIndex(state.gregCursor.year, state.gregCursor.month, 1);
+        } else {
+          state.hijriCursor.year += delta;
+          state.selectedDayIndex = hijriToDayIndex(state.hijriCursor.year, state.hijriCursor.month, 1);
+        }
+        syncCursorsToDayIndex(state.selectedDayIndex);
+      } else {
+        if (state.primaryCal === 'gs') {
+          let m = state.gsCursor.month + delta;
+          let y = state.gsCursor.year;
+          if (m > 10) { m = 0; y += 1; if (y === 0) y = 1; }
+          if (m < 0)  { m = 10; y -= 1; if (y === 0) y = -1; }
+          state.gsCursor = { year: y, month: m };
+          state.selectedDayIndex = gsToDayIndex(y, m, 1);
+          syncCursorsToDayIndex(state.selectedDayIndex);
+        } else if (state.primaryCal === 'greg') {
+          let m = state.gregCursor.month + delta;
+          let y = state.gregCursor.year;
+          if (m > 11) { m = 0; y += 1; }
+          if (m < 0)  { m = 11; y -= 1; }
+          state.gregCursor = { year: y, month: m };
+          state.selectedDayIndex = gregToDayIndex(y, m, 1);
+          syncCursorsToDayIndex(state.selectedDayIndex);
+        } else {
+          let m = state.hijriCursor.month + delta;
+          let y = state.hijriCursor.year;
+          if (m > 11) { m = 0; y += 1; }
+          if (m < 0)  { m = 11; y -= 1; }
+          state.hijriCursor = { year: y, month: m };
+          state.selectedDayIndex = hijriToDayIndex(y, m, 1);
+          syncCursorsToDayIndex(state.selectedDayIndex);
+        }
+      }
+      renderAll();
+    }
+
+    function goToToday() {
+      const todayIdx = getLiveTodayDayIndex();
+      state.selectedDayIndex = todayIdx;
+      syncCursorsToDayIndex(todayIdx);
+      renderAll();
+      showToast('تم الانتقال إلى تاريخ اليوم');
+    }
+
+    /* =====================================================================
+     * 8. RENDER HEADER & CONTROLS
+     * ===================================================================== */
+
+    function renderHeaderAndControls() {
+      const todayIdx = getLiveTodayDayIndex();
+      const todayGS = dayIndexToGS(todayIdx);
+      const todayGr = dayIndexToGreg(todayIdx);
+      const todayHi = dayIndexToHijri(todayIdx);
+
+      const todayNum = state.primaryCal === 'gs' ? todayGS.day : (state.primaryCal === 'greg' ? todayGr.day : todayHi.day);
+      document.getElementById('todayIconNumber').textContent = todayNum;
+
+      const primaryTitleEl = document.getElementById('headerPrimaryTitle');
+      const subEl = document.getElementById('headerSecondarySub');
+
+      let startIdx, endIdx;
+      if (state.primaryCal === 'gs') {
+        const mObj = GS_MONTHS[state.gsCursor.month];
+        const yStr = state.gsCursor.year > 0 ? `${state.gsCursor.year} GS` : `${state.gsCursor.year} ق.ج`;
+        primaryTitleEl.textContent = state.view === 'year' || state.view === 'holidays'
+          ? `السنة الجصية ${yStr}`
+          : `${mObj.name} ${yStr}`;
+        startIdx = gsToDayIndex(state.gsCursor.year, state.gsCursor.month, 1);
+        endIdx = startIdx + mObj.days - 1;
+      } else if (state.primaryCal === 'greg') {
+        primaryTitleEl.textContent = state.view === 'year' || state.view === 'holidays'
+          ? `سنة ${state.gregCursor.year} م`
+          : `${GREG_MONTHS_AR[state.gregCursor.month]} ${state.gregCursor.year}`;
+        startIdx = gregToDayIndex(state.gregCursor.year, state.gregCursor.month, 1);
+        endIdx = startIdx + getGregMonthDays(state.gregCursor.year, state.gregCursor.month) - 1;
+      } else {
+        primaryTitleEl.textContent = state.view === 'year' || state.view === 'holidays'
+          ? `سنة ${state.hijriCursor.year} هـ`
+          : `${HIJRI_MONTHS_AR[state.hijriCursor.month]} ${state.hijriCursor.year} هـ`;
+        const span = getHijriMonthSpan(state.hijriCursor.year, state.hijriCursor.month);
+        startIdx = span.startIdx;
+        endIdx = startIdx + span.length - 1;
+      }
+
+      const subParts = [];
+      const sGS = dayIndexToGS(startIdx), eGS = dayIndexToGS(endIdx);
+      const sGr = dayIndexToGreg(startIdx), eGr = dayIndexToGreg(endIdx);
+      const sHi = dayIndexToHijri(startIdx), eHi = dayIndexToHijri(endIdx);
+
+      if (state.showGS && state.primaryCal !== 'gs') {
+        subParts.push(sGS.month === eGS.month ? `${sGS.monthName} ${sGS.year} GS` : `${sGS.monthShort} - ${eGS.monthShort} ${eGS.year} GS`);
+      }
+      if (state.showGreg && state.primaryCal !== 'greg') {
+        subParts.push(sGr.month === eGr.month ? `${sGr.monthName} ${sGr.year}` : `${sGr.monthName} - ${eGr.monthName} ${eGr.year}`);
+      }
+      if (state.showHijri && state.primaryCal !== 'hijri') {
+        subParts.push(sHi.month === eHi.month ? `${sHi.monthName} ${sHi.year} هـ` : `${sHi.monthName} - ${eHi.monthName} ${eHi.year} هـ`);
+      }
+      subEl.textContent = subParts.join('  •  ') || 'تقويم واحد نشط';
+
+      document.querySelectorAll('.cal-chip').forEach(btn => {
+        const key = btn.dataset.calToggle;
+        const active = (key === 'gs' && state.showGS) || (key === 'greg' && state.showGreg) || (key === 'hijri' && state.showHijri);
+        const eye = btn.querySelector('.cal-eye');
+        if (active) {
+          btn.className = 'cal-chip flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition active:scale-95 border bg-white dark:bg-oneui-darkCard border-slate-300 dark:border-zinc-700 text-slate-900 dark:text-white shadow-xs';
+          eye.textContent = '✓';
+        } else {
+          btn.className = 'cal-chip flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition active:scale-95 border bg-transparent border-slate-300/60 dark:border-zinc-800 text-slate-400 dark:text-zinc-500 line-through opacity-75';
+          eye.textContent = '✕';
+        }
+      });
+
+      const pBadge = document.getElementById('primaryCalBadge');
+      if (state.primaryCal === 'gs') {
+        pBadge.textContent = 'الجصي GS';
+        pBadge.className = 'text-oneui-gs dark:text-violet-400';
+      } else if (state.primaryCal === 'greg') {
+        pBadge.textContent = 'الميلادي';
+        pBadge.className = 'text-oneui-blue dark:text-blue-400';
+      } else {
+        pBadge.textContent = 'الهجري';
+        pBadge.className = 'text-oneui-hijri dark:text-emerald-400';
+      }
+
+      document.querySelectorAll('.view-tab').forEach(tab => {
+        const isCur = tab.dataset.view === state.view;
+        tab.className = isCur
+          ? 'view-tab px-3.5 py-1.5 rounded-full text-xs font-extrabold transition bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm shrink-0'
+          : 'view-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition text-slate-500 dark:text-zinc-400 hover:bg-slate-200/70 dark:hover:bg-zinc-800 shrink-0';
+      });
+
+      document.getElementById('toggleGS').checked = state.showGS;
+      document.getElementById('toggleGreg').checked = state.showGreg;
+      document.getElementById('toggleHijri').checked = state.showHijri;
+      document.getElementById('toggleHolidays').checked = state.showHolidays;
+      document.getElementById('hijriOffsetLabel').textContent = state.hijriOffset > 0 ? `+${state.hijriOffset}` : `${state.hijriOffset}`;
+      document.getElementById('selectWeekStart').value = String(state.weekStart);
+
+      document.querySelectorAll('.primary-cal-btn').forEach(b => {
+        const isCur = b.dataset.primaryCal === state.primaryCal;
+        b.className = isCur
+          ? 'primary-cal-btn py-2 px-2 rounded-2xl text-xs font-extrabold border-2 border-oneui-blue bg-oneui-blue/10 text-oneui-blue dark:text-blue-300 transition'
+          : 'primary-cal-btn py-2 px-2 rounded-2xl text-xs font-bold border border-slate-200 dark:border-zinc-700 text-slate-500 dark:text-zinc-400 transition';
+      });
+
+      document.querySelectorAll('.drawer-view-btn').forEach(b => {
+        const isCur = b.dataset.drawerView === state.view;
+        b.classList.toggle('bg-oneui-blue/15', isCur);
+        b.classList.toggle('text-oneui-blue', isCur);
+      });
+
+      const showRagnar = state.view === 'month' && state.primaryCal === 'gs' && state.gsCursor.month === 10;
+      document.getElementById('ragnarBanner').classList.toggle('hidden', !showRagnar);
+
+      const showGovBanner = state.view === 'month' && state.showHolidays && (
+        (state.primaryCal === 'gs' && state.gsCursor.month === 1) ||
+        (state.primaryCal === 'greg' && state.gregCursor.month === 1)
+      );
+      document.getElementById('govHolidayBanner').classList.toggle('hidden', !showGovBanner);
+      document.getElementById('selectedDayPanel').classList.toggle('hidden', state.view !== 'month');
+    }
+
+    /* =====================================================================
+     * 9. VIEW RENDERERS (MONTH, WEEK, DAY, YEAR, HOLIDAYS)
+     * ===================================================================== */
+
+    function getOrderedWeekdayIndices() {
+      const arr = [];
+      for (let i = 0; i < 7; i++) arr.push((state.weekStart + i) % 7);
+      return arr;
+    }
+
+    function renderMonthView() {
+      const container = document.getElementById('calendarViewContainer');
+      const todayIdx = getLiveTodayDayIndex();
+
+      let firstDayIdx, totalDays;
+      if (state.primaryCal === 'gs') {
+        firstDayIdx = gsToDayIndex(state.gsCursor.year, state.gsCursor.month, 1);
+        totalDays = GS_MONTHS[state.gsCursor.month].days;
+      } else if (state.primaryCal === 'greg') {
+        firstDayIdx = gregToDayIndex(state.gregCursor.year, state.gregCursor.month, 1);
+        totalDays = getGregMonthDays(state.gregCursor.year, state.gregCursor.month);
+      } else {
+        const span = getHijriMonthSpan(state.hijriCursor.year, state.hijriCursor.month);
+        firstDayIdx = span.startIdx;
+        totalDays = span.length;
+      }
+
+      const firstWd = dayIndexToWeekday(firstDayIdx);
+      const leadingBlanks = (firstWd - state.weekStart + 7) % 7;
+      const totalCells = Math.ceil((leadingBlanks + totalDays) / 7) * 7;
+      const orderedWeekdays = getOrderedWeekdayIndices();
+
+      let html = `
+        <div id="monthSwipeArea" class="rounded-3xl bg-white dark:bg-oneui-darkCard border border-slate-200/80 dark:border-zinc-800/90 shadow-sm overflow-hidden fade-in">
+          <div class="grid grid-cols-7 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/80 dark:bg-oneui-darkElevated/60">
+      `;
+
+      orderedWeekdays.forEach(wd => {
+        const isFri = wd === 5;
+        html += `<div class="py-2.5 text-center text-[11px] sm:text-xs font-extrabold ${isFri ? 'text-rose-500' : 'text-slate-500 dark:text-zinc-400'}">${WEEKDAYS_SHORT[wd]}</div>`;
+      });
+
+      html += `</div><div class="grid grid-cols-7">`;
+
+      for (let i = 0; i < totalCells; i++) {
+        const dayOffset = i - leadingBlanks;
+        const inCurrentMonth = dayOffset >= 0 && dayOffset < totalDays;
+        const dIdx = firstDayIdx + dayOffset;
+
+        const gs = dayIndexToGS(dIdx);
+        const gr = dayIndexToGreg(dIdx);
+        const hi = dayIndexToHijri(dIdx);
+        const wd = dayIndexToWeekday(dIdx);
+        const isToday = dIdx === todayIdx;
+        const isSelected = dIdx === state.selectedDayIndex;
+        const isGov = isGovHolidaySpan(dIdx);
+        const events = getAllEventsForDay(dIdx);
+
+        let primaryDayNum, primarySubLabel = '';
+        if (state.primaryCal === 'gs') {
+          primaryDayNum = gs.subPart ? gs.subDay : gs.day;
+          if (gs.subPart && (gs.subDay === 1 || gs.day === 1)) {
+            primarySubLabel = gs.subPart.name;
+          }
+        } else if (state.primaryCal === 'greg') {
+          primaryDayNum = gr.day;
+        } else {
+          primaryDayNum = hi.day;
+        }
+
+        const secHtml = [];
+        if (state.showGS && state.primaryCal !== 'gs') {
+          const lbl = gs.day === 1 ? `${gs.day} ${gs.monthShort}` : (gs.subPart && gs.subDay === 1 ? `1 ${gs.subPart.name}` : `${gs.subPart ? gs.subDay : gs.day}`);
+          secHtml.push(`<span class="text-[9px] sm:text-[10px] font-bold text-oneui-gs dark:text-violet-400 leading-tight truncate">${lbl}</span>`);
+        }
+        if (state.showGreg && state.primaryCal !== 'greg') {
+          const lbl = gr.day === 1 ? `${gr.day} ${gr.monthName.split(' ')[0]}` : `${gr.day}`;
+          secHtml.push(`<span class="text-[9px] sm:text-[10px] font-bold text-oneui-blue dark:text-blue-400 leading-tight truncate">${lbl}</span>`);
+        }
+        if (state.showHijri && state.primaryCal !== 'hijri') {
+          const lbl = hi.day === 1 ? `${hi.day} ${hi.monthName.split(' ')[0]}` : `${hi.day}`;
+          secHtml.push(`<span class="text-[9px] sm:text-[10px] font-bold text-oneui-hijri dark:text-emerald-400 leading-tight truncate">${lbl}</span>`);
+        }
+
+        const ragnarClass = (inCurrentMonth && state.primaryCal === 'gs' && gs.subPart) ? gs.subPart.cellClass : '';
+
+        let pillsHtml = '';
+        const maxPills = 2;
+        events.slice(0, maxPills).forEach(ev => {
+          pillsHtml += `
+            <div class="mt-0.5 px-1 py-[1px] rounded-[5px] text-[9px] sm:text-[10px] font-bold text-white truncate leading-tight flex items-center gap-0.5" style="background-color: ${ev.color}">
+              <span class="hidden sm:inline">${ev.sticker || ''}</span>
+              <span class="truncate">${escapeHtml(ev.title)}</span>
+            </div>
+          `;
+        });
+        if (events.length > maxPills) {
+          pillsHtml += `<div class="text-[9px] font-bold text-slate-400 dark:text-zinc-500 text-center">+${events.length - maxPills}</div>`;
+        }
+
+        html += `
+          <button data-select-day="${dIdx}" class="relative min-h-[76px] sm:min-h-[104px] p-1 sm:p-1.5 border-b border-l border-slate-100 dark:border-zinc-800/80 flex flex-col items-stretch text-right transition hover:bg-slate-50 dark:hover:bg-zinc-800/40 ${!inCurrentMonth ? 'opacity-35 bg-slate-50/40 dark:bg-zinc-900/30' : ''} ${isGov ? 'gov-holiday-cell' : ''} ${isSelected ? 'cell-selected z-10' : ''} ${ragnarClass}">
+            <div class="flex items-start justify-between gap-0.5">
+              <div class="flex items-center gap-0.5">
+                <span class="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full text-xs sm:text-sm font-extrabold font-num ${isToday ? 'bg-oneui-blue text-white shadow-sm' : (wd === 5 ? 'text-rose-500' : 'text-slate-900 dark:text-slate-100')}">
+                  ${primaryDayNum}
+                </span>
+                ${primarySubLabel ? `<span class="hidden md:inline text-[9px] font-extrabold px-1 rounded ${gs.subPart.badgeClass}">${primarySubLabel}</span>` : ''}
+              </div>
+              <div class="flex flex-col items-end font-num max-w-[55%]">
+                ${secHtml.join('')}
+              </div>
+            </div>
+            ${primarySubLabel ? `<span class="md:hidden text-[8px] font-extrabold px-1 rounded self-start mt-0.5 ${gs.subPart.badgeClass}">${primarySubLabel}</span>` : ''}
+            ${inCurrentMonth && state.primaryCal === 'gs' && gs.subPart ? `<span class="text-[8px] text-slate-400 dark:text-zinc-500 font-num leading-none mt-0.5 hidden sm:block">ر${gs.day}</span>` : ''}
+            <div class="mt-auto pt-0.5 w-full overflow-hidden">
+              ${pillsHtml}
+            </div>
+          </button>
+        `;
+      }
+
+      html += `</div></div>`;
+      container.innerHTML = html;
+
+      container.querySelectorAll('[data-select-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dIdx = parseInt(btn.dataset.selectDay, 10);
+          state.selectedDayIndex = dIdx;
+          const gs = dayIndexToGS(dIdx), gr = dayIndexToGreg(dIdx), hi = dayIndexToHijri(dIdx);
+          if (state.primaryCal === 'gs' && (gs.month !== state.gsCursor.month || gs.year !== state.gsCursor.year)) {
+            syncCursorsToDayIndex(dIdx);
+          } else if (state.primaryCal === 'greg' && (gr.month !== state.gregCursor.month || gr.year !== state.gregCursor.year)) {
+            syncCursorsToDayIndex(dIdx);
+          } else if (state.primaryCal === 'hijri' && (hi.month !== state.hijriCursor.month || hi.year !== state.hijriCursor.year)) {
+            syncCursorsToDayIndex(dIdx);
+          }
+          renderAll();
+        });
+      });
+
+      bindSwipe(document.getElementById('monthSwipeArea'));
+    }
+
+    function renderSelectedDayPanel() {
+      const dIdx = state.selectedDayIndex;
+      const todayIdx = getLiveTodayDayIndex();
+      const wd = dayIndexToWeekday(dIdx);
+      const gs = dayIndexToGS(dIdx);
+      const gr = dayIndexToGreg(dIdx);
+      const hi = dayIndexToHijri(dIdx);
+      const diff = dIdx - todayIdx;
+
+      document.getElementById('panelDayTitle').textContent = WEEKDAYS_AR[wd];
+      const relEl = document.getElementById('panelRelativeBadge');
+      if (diff === 0) {
+        relEl.textContent = 'اليوم';
+        relEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-oneui-blue text-white';
+      } else if (diff === 1) {
+        relEl.textContent = 'غداً';
+        relEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+      } else if (diff === -1) {
+        relEl.textContent = 'أمس';
+        relEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-zinc-800 text-slate-500';
+      } else if (diff > 1) {
+        relEl.textContent = `بعد ${diff} يوم`;
+        relEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400';
+      } else {
+        relEl.textContent = `قبل ${Math.abs(diff)} يوم`;
+        relEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-zinc-800 text-slate-500';
+      }
+
+      const badges = [];
+      if (state.showGS) {
+        badges.push(`<span class="px-2.5 py-1 rounded-xl bg-oneui-gs/10 text-oneui-gs dark:text-violet-300 font-bold">🟣 ${formatGSDate(gs)}</span>`);
+      }
+      if (state.showGreg) {
+        badges.push(`<span class="px-2.5 py-1 rounded-xl bg-oneui-blue/10 text-oneui-blue dark:text-blue-300 font-bold">🔵 ${formatGregDate(gr)}</span>`);
+      }
+      if (state.showHijri) {
+        badges.push(`<span class="px-2.5 py-1 rounded-xl bg-oneui-hijri/10 text-oneui-hijri dark:text-emerald-300 font-bold">🟢 ${formatHijriDate(hi)}</span>`);
+      }
+      document.getElementById('panelDateBadges').innerHTML = badges.join('');
+
+      const events = getAllEventsForDay(dIdx);
+      const listEl = document.getElementById('panelEventsList');
+
+      if (!events.length) {
+        listEl.innerHTML = `<div class="py-5 text-center text-xs text-slate-400 dark:text-zinc-500">لا توجد مناسبات أو أحداث مسجلة في هذا اليوم</div>`;
+        return;
+      }
+
+      listEl.innerHTML = events.map(ev => `
+        <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-oneui-darkElevated border border-slate-100 dark:border-zinc-800">
+          <div class="w-1.5 self-stretch rounded-full shrink-0" style="background-color: ${ev.color}"></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-extrabold text-sm flex items-center gap-1.5 truncate">
+                <span>${ev.sticker || '📌'}</span>
+                <span class="truncate">${escapeHtml(ev.title)}</span>
+              </p>
+              ${ev.isBuiltIn
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/80 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300 shrink-0">${ev.category}</span>`
+                : `<button data-edit-event="${ev.id}" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-oneui-blue/15 text-oneui-blue hover:bg-oneui-blue/25 shrink-0">تعديل</button>`
+              }
+            </div>
+            ${ev.time ? `<p class="text-[11px] font-num font-bold text-slate-500 mt-0.5">🕒 ${ev.time}${ev.repeat !== 'none' ? ' • يتكرر سنوياً' : ''}</p>` : ''}
+            ${ev.notes ? `<p class="text-xs text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">${escapeHtml(ev.notes)}</p>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-edit-event]').forEach(btn => {
+        btn.addEventListener('click', () => openEventModal(dIdx, btn.dataset.editEvent));
+      });
+    }
+
+    function renderWeekView() {
+      const container = document.getElementById('calendarViewContainer');
+      const todayIdx = getLiveTodayDayIndex();
+      const selWd = dayIndexToWeekday(state.selectedDayIndex);
+      const offsetFromStart = (selWd - state.weekStart + 7) % 7;
+      const weekStartIdx = state.selectedDayIndex - offsetFromStart;
+
+      let html = `<div id="weekSwipeArea" class="space-y-2.5 fade-in">`;
+
+      for (let i = 0; i < 7; i++) {
+        const dIdx = weekStartIdx + i;
+        const gs = dayIndexToGS(dIdx);
+        const gr = dayIndexToGreg(dIdx);
+        const hi = dayIndexToHijri(dIdx);
+        const wd = dayIndexToWeekday(dIdx);
+        const isToday = dIdx === todayIdx;
+        const isGov = isGovHolidaySpan(dIdx);
+        const events = getAllEventsForDay(dIdx);
+
+        html += `
+          <div class="rounded-3xl bg-white dark:bg-oneui-darkCard border ${isToday ? 'border-oneui-blue ring-1 ring-oneui-blue/30' : 'border-slate-200/80 dark:border-zinc-800'} ${isGov ? 'gov-holiday-cell' : ''} p-3.5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-zinc-800">
+              <div class="flex items-center gap-2.5">
+                <span class="w-10 h-10 rounded-2xl flex items-center justify-center font-extrabold font-num text-base ${isToday ? 'bg-oneui-blue text-white' : 'bg-slate-100 dark:bg-zinc-800'}">
+                  ${state.primaryCal === 'gs' ? (gs.subPart ? gs.subDay : gs.day) : (state.primaryCal === 'greg' ? gr.day : hi.day)}
+                </span>
+                <div>
+                  <p class="font-extrabold text-sm ${wd === 5 ? 'text-rose-500' : ''}">${WEEKDAYS_AR[wd]} ${isToday ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-oneui-blue text-white mr-1">اليوم</span>' : ''}</p>
+                  <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] mt-0.5">
+                    ${state.showGS ? `<span class="text-oneui-gs dark:text-violet-300 font-bold">${formatGSDate(gs)}</span>` : ''}
+                    ${state.showGreg ? `<span class="text-oneui-blue dark:text-blue-300 font-bold">${formatGregDate(gr)}</span>` : ''}
+                    ${state.showHijri ? `<span class="text-oneui-hijri dark:text-emerald-300 font-bold">${formatHijriDate(hi)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <button data-week-add="${dIdx}" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-zinc-800 hover:bg-oneui-blue hover:text-white transition">+ إضافة</button>
+            </div>
+
+            <div class="mt-2.5 space-y-1.5">
+              ${events.length ? events.map(ev => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl text-xs font-bold text-white" style="background-color: ${ev.color}">
+                  <span class="truncate">${ev.sticker || '📌'} ${escapeHtml(ev.title)} ${ev.time ? `(${ev.time})` : ''}</span>
+                  ${!ev.isBuiltIn ? `<button data-edit-event="${ev.id}" data-day="${dIdx}" class="px-2 py-0.5 rounded-full bg-white/20 hover:bg-white/30 text-[10px]">تعديل</button>` : `<span class="text-[10px] bg-black/15 px-2 py-0.5 rounded-full">${ev.category}</span>`}
+                </div>
+              `).join('') : `<p class="text-[11px] text-slate-400 dark:text-zinc-500 px-1">لا توجد أحداث</p>`}
+            </div>
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+
+      container.querySelectorAll('[data-week-add]').forEach(b => {
+        b.addEventListener('click', () => openEventModal(parseInt(b.dataset.weekAdd, 10)));
+      });
+      container.querySelectorAll('[data-edit-event]').forEach(b => {
+        b.addEventListener('click', () => openEventModal(parseInt(b.dataset.day, 10), b.dataset.editEvent));
+      });
+
+      bindSwipe(document.getElementById('weekSwipeArea'));
+    }
+
+    function renderDayView() {
+      const container = document.getElementById('calendarViewContainer');
+      const dIdx = state.selectedDayIndex;
+      const gs = dayIndexToGS(dIdx);
+      const gr = dayIndexToGreg(dIdx);
+      const hi = dayIndexToHijri(dIdx);
+      const wd = dayIndexToWeekday(dIdx);
+      const isToday = dIdx === getLiveTodayDayIndex();
+      const events = getAllEventsForDay(dIdx);
+
+      const cardsHtml = [];
+      if (state.showGS) {
+        cardsHtml.push(`
+          <div class="p-4 rounded-3xl bg-gradient-to-br from-oneui-gs to-indigo-600 text-white shadow-md">
+            <div class="flex items-center justify-between text-xs opacity-85">
+              <span>التقويم الجصي (GS)</span>
+              <span>الشهر ${gs.monthNum} / ١١</span>
+            </div>
+            <p class="text-3xl font-extrabold font-num mt-2">${gs.subPart ? gs.subDay : gs.day}</p>
+            <p class="text-sm font-bold mt-0.5">${gs.subPart ? `${gs.subPart.fullName} (راغنر ${gs.day})` : gs.monthName}</p>
+            <p class="text-xs opacity-85 mt-1">السنة ${gs.year > 0 ? gs.year : gs.year + ' ق.ج'} • اليوم ${gs.doy} من ٣٦٥</p>
+            <p class="text-[10px] opacity-75 mt-1">المجموعة: ${gs.group}</p>
+          </div>
+        `);
+      }
+      if (state.showGreg) {
+        cardsHtml.push(`
+          <div class="p-4 rounded-3xl bg-gradient-to-br from-oneui-blue to-sky-600 text-white shadow-md">
+            <div class="flex items-center justify-between text-xs opacity-85">
+              <span>التقويم الميلادي</span>
+              <span>الشهر ${gr.monthNum} / ١٢</span>
+            </div>
+            <p class="text-3xl font-extrabold font-num mt-2">${gr.day}</p>
+            <p class="text-sm font-bold mt-0.5">${gr.monthName}</p>
+            <p class="text-xs opacity-85 mt-1">سنة ${gr.year} ميلادية</p>
+          </div>
+        `);
+      }
+      if (state.showHijri) {
+        cardsHtml.push(`
+          <div class="p-4 rounded-3xl bg-gradient-to-br from-oneui-hijri to-teal-600 text-white shadow-md">
+            <div class="flex items-center justify-between text-xs opacity-85">
+              <span>التقويم الهجري</span>
+              <span>الشهر ${hi.monthNum} / ١٢</span>
+            </div>
+            <p class="text-3xl font-extrabold font-num mt-2">${hi.day}</p>
+            <p class="text-sm font-bold mt-0.5">${hi.monthName}</p>
+            <p class="text-xs opacity-85 mt-1">سنة ${hi.year} هجرية ${state.hijriOffset !== 0 ? `(تعديل ${state.hijriOffset > 0 ? '+' : ''}${state.hijriOffset})` : ''}</p>
+          </div>
+        `);
+      }
+
+      container.innerHTML = `
+        <div id="daySwipeArea" class="space-y-4 fade-in">
+          <div class="rounded-3xl bg-white dark:bg-oneui-darkCard border border-slate-200/80 dark:border-zinc-800 p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-xl font-extrabold">${WEEKDAYS_AR[wd]} ${isToday ? '<span class="text-xs px-2.5 py-0.5 rounded-full bg-oneui-blue text-white mr-1">اليوم</span>' : ''}</h2>
+                <p class="text-xs text-slate-400">يبدأ اليوم الجصي عند الساعة 00:24 بتوقيت غرينتش</p>
+              </div>
+              <button id="btnDayViewAdd" class="px-4 py-2 rounded-full bg-oneui-blue text-white text-xs font-bold shadow hover:brightness-110">+ حدث جديد</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-${cardsHtml.length} gap-3">
+              ${cardsHtml.join('')}
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-oneui-darkCard border border-slate-200/80 dark:border-zinc-800 p-4 shadow-sm">
+            <h3 class="font-extrabold text-sm mb-3">الأعياد والمناسبات والأحداث (${events.length})</h3>
+            <div class="space-y-2.5">
+              ${events.length ? events.map(ev => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-oneui-darkElevated border border-slate-100 dark:border-zinc-800 flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg text-white shrink-0" style="background-color: ${ev.color}">
+                    ${ev.sticker || '📌'}
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="font-extrabold text-sm">${escapeHtml(ev.title)}</p>
+                      ${!ev.isBuiltIn ? `<button data-edit-event="${ev.id}" class="text-xs font-bold text-oneui-blue">تعديل</button>` : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-zinc-700">${ev.category}</span>`}
+                    </div>
+                    ${ev.time ? `<p class="text-xs font-num text-slate-500 mt-0.5">🕒 ${ev.time}</p>` : ''}
+                    ${ev.notes ? `<p class="text-xs text-slate-500 dark:text-zinc-400 mt-1">${escapeHtml(ev.notes)}</p>` : ''}
+                  </div>
+                </div>
+              `).join('') : `<p class="text-center py-8 text-xs text-slate-400">لا توجد أحداث أو مناسبات في هذا اليوم.</p>`}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnDayViewAdd').addEventListener('click', () => openEventModal(dIdx));
+      container.querySelectorAll('[data-edit-event]').forEach(b => {
+        b.addEventListener('click', () => openEventModal(dIdx, b.dataset.editEvent));
+      });
+      bindSwipe(document.getElementById('daySwipeArea'));
+    }
+
+    function renderYearView() {
+      const container = document.getElementById('calendarViewContainer');
+      const todayIdx = getLiveTodayDayIndex();
+      const orderedWd = getOrderedWeekdayIndices();
+
+      const monthCount = state.primaryCal === 'gs' ? 11 : 12;
+      let html = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 fade-in">`;
+
+      for (let m = 0; m < monthCount; m++) {
+        let title, subtitle, firstIdx, daysCount;
+        if (state.primaryCal === 'gs') {
+          const mo = GS_MONTHS[m];
+          title = `${mo.num}. ${mo.name}`;
+          subtitle = mo.subParts ? `${mo.days} نهار (راغنر ١ • ٢ • أودين)` : `${mo.days} يوم • ${mo.group}`;
+          firstIdx = gsToDayIndex(state.gsCursor.year, m, 1);
+          daysCount = mo.days;
+        } else if (state.primaryCal === 'greg') {
+          title = `${m + 1}. ${GREG_MONTHS_AR[m]}`;
+          daysCount = getGregMonthDays(state.gregCursor.year, m);
+          subtitle = `${daysCount} يوم`;
+          firstIdx = gregToDayIndex(state.gregCursor.year, m, 1);
+        } else {
+          const span = getHijriMonthSpan(state.hijriCursor.year, m);
+          title = `${m + 1}. ${HIJRI_MONTHS_AR[m]}`;
+          daysCount = span.length;
+          subtitle = `${daysCount} يوم`;
+          firstIdx = span.startIdx;
+        }
+
+        const firstWd = dayIndexToWeekday(firstIdx);
+        const blanks = (firstWd - state.weekStart + 7) % 7;
+
+        let miniCells = '';
+        for (let b = 0; b < blanks; b++) miniCells += `<span></span>`;
+        for (let d = 1; d <= daysCount; d++) {
+          const idx = firstIdx + (d - 1);
+          const isT = idx === todayIdx;
+          const hasH = getBuiltInHolidaysForDay(idx).length > 0;
+          const isG = isGovHolidaySpan(idx);
+          miniCells += `
+            <span class="w-6 h-6 mx-auto flex items-center justify-center rounded-full text-[10px] font-num font-bold ${isT ? 'bg-oneui-blue text-white' : (hasH ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300' : (isG ? 'bg-orange-500/10' : 'text-slate-600 dark:text-zinc-300'))}">
+              ${d}
+            </span>
+          `;
+        }
+
+        html += `
+          <button data-jump-month="${m}" class="text-right rounded-3xl bg-white dark:bg-oneui-darkCard border border-slate-200/80 dark:border-zinc-800 p-3.5 shadow-sm hover:border-oneui-blue transition active:scale-98 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-extrabold text-sm">${title}</span>
+              <span class="text-[10px] text-slate-400 font-bold">${subtitle}</span>
+            </div>
+            <div class="grid grid-cols-7 gap-y-0.5 text-center text-[9px] text-slate-400 mb-1">
+              ${orderedWd.map(w => `<span>${WEEKDAYS_SHORT[w][0]}</span>`).join('')}
+            </div>
+            <div class="grid grid-cols-7 gap-y-0.5 text-center">
+              ${miniCells}
+            </div>
+          </button>
+        `;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+
+      container.querySelectorAll('[data-jump-month]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = parseInt(btn.dataset.jumpMonth, 10);
+          if (state.primaryCal === 'gs') {
+            state.gsCursor.month = m;
+            state.selectedDayIndex = gsToDayIndex(state.gsCursor.year, m, 1);
+          } else if (state.primaryCal === 'greg') {
+            state.gregCursor.month = m;
+            state.selectedDayIndex = gregToDayIndex(state.gregCursor.year, m, 1);
+          } else {
+            state.hijriCursor.month = m;
+            state.selectedDayIndex = hijriToDayIndex(state.hijriCursor.year, m, 1);
+          }
+          syncCursorsToDayIndex(state.selectedDayIndex);
+          state.view = 'month';
+          renderAll();
+        });
+      });
+    }
+
+    function renderHolidaysView() {
+      const container = document.getElementById('calendarViewContainer');
+      const todayIdx = getLiveTodayDayIndex();
+
+      let startIdx, endIdx, yearTitle;
+      if (state.primaryCal === 'gs') {
+        startIdx = gsToDayIndex(state.gsCursor.year, 0, 1);
+        endIdx = startIdx + 364;
+        yearTitle = `السنة الجصية ${state.gsCursor.year} GS`;
+      } else if (state.primaryCal === 'greg') {
+        startIdx = gregToDayIndex(state.gregCursor.year, 0, 1);
+        endIdx = gregToDayIndex(state.gregCursor.year, 11, 31);
+        yearTitle = `السنة الميلادية ${state.gregCursor.year} م`;
+      } else {
+        startIdx = hijriToDayIndex(state.hijriCursor.year, 0, 1);
+        const lastMonth = getHijriMonthSpan(state.hijriCursor.year, 11);
+        endIdx = lastMonth.startIdx + lastMonth.length - 1;
+        yearTitle = `السنة الهجرية ${state.hijriCursor.year} هـ`;
+      }
+
+      const items = [];
+      let govSpanAdded = false;
+
+      for (let d = startIdx; d <= endIdx; d++) {
+        const dayEvents = getAllEventsForDay(d);
+        dayEvents.forEach(ev => {
+          if (ev.id === 'gov-holiday-span') {
+            if (!govSpanAdded) {
+              govSpanAdded = true;
+              items.push({
+                dayIndex: d,
+                event: {
+                  ...ev,
+                  title: 'عطلة رسمية لكافة الجهات الحكومية (٧ – ١٤ كريتوس الثاني)',
+                  notes: 'الفترة الوسطى بين عيد غدير ٢ (٦ كريتوس الثاني) وعيد البش (١٥ كريتوس الثاني) — عطلة لمدة ٨ أيام.'
+                }
+              });
+            }
+            return;
+          }
+          items.push({ dayIndex: d, event: ev });
+        });
+      }
+
+      let html = `
+        <div class="space-y-3 fade-in">
+          <div class="rounded-3xl bg-white dark:bg-oneui-darkCard border border-slate-200/80 dark:border-zinc-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-extrabold text-base">🎉 الأعياد والمناسبات — ${yearTitle}</h2>
+              <p class="text-xs text-slate-400">اضغط على أي مناسبة للانتقال المباشر إلى يومها في التقويم</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-oneui-gs/10 text-oneui-gs dark:text-violet-300 text-xs font-extrabold">${items.length} مناسبة</span>
+          </div>
+      `;
+
+      if (!items.length) {
+        html += `<div class="rounded-3xl bg-white dark:bg-oneui-darkCard p-8 text-center text-sm text-slate-400">لا توجد مناسبات مفعّلة في هذه السنة.</div>`;
+      } else {
+        html += `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">`;
+        items.forEach(({ dayIndex, event }) => {
+          const gs = dayIndexToGS(dayIndex);
+          const gr = dayIndexToGreg(dayIndex);
+          const hi = dayIndexToHijri(dayIndex);
+          const diff = dayIndex - todayIdx;
+          const countdown = diff === 0 ? 'اليوم 🎉' : (diff > 0 ? `بعد ${diff} يوم` : `قبل ${Math.abs(diff)} يوم`);
+
+          html += `
+            <button data-goto-day="${dayIndex}" class="text-right rounded-3xl bg-white dark:bg-oneui-darkCard border border-slate-200/80 dark:border-zinc-800 p-3.5 shadow-sm hover:border-oneui-blue transition active:scale-99 flex items-start gap-3">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl text-white shrink-0 shadow-xs" style="background-color: ${event.color}">
+                ${event.sticker || '📌'}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-extrabold text-sm truncate">${escapeHtml(event.title)}</p>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${diff === 0 ? 'bg-oneui-blue text-white' : (diff > 0 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-zinc-800 text-slate-400')}">${countdown}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">${escapeHtml(event.notes || '')}</p>
+                <div class="mt-2 flex flex-wrap gap-1.5 text-[10px] font-bold">
+                  ${state.showGS ? `<span class="px-2 py-0.5 rounded-lg bg-oneui-gs/10 text-oneui-gs dark:text-violet-300">${formatGSDate(gs)}</span>` : ''}
+                  ${state.showGreg ? `<span class="px-2 py-0.5 rounded-lg bg-oneui-blue/10 text-oneui-blue dark:text-blue-300">${formatGregDate(gr)}</span>` : ''}
+                  ${state.showHijri ? `<span class="px-2 py-0.5 rounded-lg bg-oneui-hijri/10 text-oneui-hijri dark:text-emerald-300">${formatHijriDate(hi)}</span>` : ''}
+                </div>
+              </div>
+            </button>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+
+      container.querySelectorAll('[data-goto-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dIdx = parseInt(btn.dataset.gotoDay, 10);
+          state.selectedDayIndex = dIdx;
+          syncCursorsToDayIndex(dIdx);
+          state.view = 'month';
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderHeaderAndControls();
+      if (state.view === 'month') {
+        renderMonthView();
+        renderSelectedDayPanel();
+      } else if (state.view === 'week') {
+        renderWeekView();
+      } else if (state.view === 'day') {
+        renderDayView();
+      } else if (state.view === 'year') {
+        renderYearView();
+      } else if (state.view === 'holidays') {
+        renderHolidaysView();
+      }
+    }
+
+    /* =====================================================================
+     * 10. LIVE GS CLOCK (00:24 GMT START OF DAY)
+     * ===================================================================== */
+
+    let lastRenderedTodayIdx = null;
+
+    function updateLiveGsClock() {
+      const nowMs = Date.now();
+      const gsClockMs = nowMs - GS_DAY_START_OFFSET_MS;
+      const d = new Date(gsClockMs);
+      const hh = String(d.getUTCHours()).padStart(2, '0');
+      const mm = String(d.getUTCMinutes()).padStart(2, '0');
+      const ss = String(d.getUTCSeconds()).padStart(2, '0');
+      const timeStr = `${hh}:${mm}:${ss}`;
+
+      const headerClock = document.getElementById('liveGsClockText');
+      const drawerClock = document.getElementById('drawerLiveGsClock');
+      const drawerDate = document.getElementById('drawerLiveGsDate');
+      const drawerCountdown = document.getElementById('drawerCountdownText');
+
+      if (headerClock) headerClock.textContent = timeStr;
+      if (drawerClock) drawerClock.textContent = timeStr;
+
+      const remSec = 86400 - (d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds());
+      const rH = Math.floor(remSec / 3600);
+      const rM = Math.floor((remSec % 3600) / 60);
+      if (drawerCountdown) drawerCountdown.textContent = `لليوم التالي: ${rH}س ${rM}د`;
+
+      const liveTodayIdx = getLiveTodayDayIndex();
+      if (drawerDate) {
+        drawerDate.textContent = formatGSDate(dayIndexToGS(liveTodayIdx));
+      }
+
+      if (lastRenderedTodayIdx !== null && lastRenderedTodayIdx !== liveTodayIdx) {
+        renderAll();
+      }
+      lastRenderedTodayIdx = liveTodayIdx;
+    }
+
+    /* =====================================================================
+     * 11. EVENT MODAL (ADD / EDIT / DELETE)
+     * ===================================================================== */
+
+    let selectedSticker = EVENT_STICKERS[0];
+    let selectedColor = EVENT_COLORS[0];
+
+    function initEventPickers() {
+      const stickerBox = document.getElementById('stickerPicker');
+      stickerBox.innerHTML = EVENT_STICKERS.map(st => `
+        <button type="button" data-sticker="${st}" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 text-lg flex items-center justify-center hover:scale-110 transition">${st}</button>
+      `).join('');
+
+      stickerBox.querySelectorAll('[data-sticker]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedSticker = btn.dataset.sticker;
+          highlightPickers();
+        });
+      });
+
+      const colorBox = document.getElementById('colorPicker');
+      colorBox.innerHTML = EVENT_COLORS.map(col => `
+        <button type="button" data-color="${col}" class="w-7 h-7 rounded-full transition hover:scale-110" style="background-color: ${col}"></button>
+      `).join('');
+
+      colorBox.querySelectorAll('[data-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedColor = btn.dataset.color;
+          highlightPickers();
+        });
+      });
+    }
+
+    function highlightPickers() {
+      document.querySelectorAll('#stickerPicker [data-sticker]').forEach(b => {
+        const active = b.dataset.sticker === selectedSticker;
+        b.classList.toggle('ring-2', active);
+        b.classList.toggle('ring-oneui-blue', active);
+        b.classList.toggle('bg-oneui-blue/15', active);
+      });
+      document.querySelectorAll('#colorPicker [data-color]').forEach(b => {
+        const active = b.dataset.color === selectedColor;
+        b.classList.toggle('ring-2', active);
+        b.classList.toggle('ring-offset-2', active);
+        b.classList.toggle('ring-slate-900', active);
+        b.classList.toggle('dark:ring-white', active);
+      });
+    }
+
+    function openEventModal(dayIndex, editEventId = null) {
+      const gs = dayIndexToGS(dayIndex);
+      const gr = dayIndexToGreg(dayIndex);
+      const hi = dayIndexToHijri(dayIndex);
+
+      document.getElementById('eventDayIndexInput').value = dayIndex;
+      document.getElementById('eventModalDateSummary').innerHTML = `
+        <p class="font-extrabold text-slate-700 dark:text-zinc-200">${WEEKDAYS_AR[dayIndexToWeekday(dayIndex)]}</p>
+        <p class="text-oneui-gs dark:text-violet-300 font-bold">🟣 ${formatGSDate(gs)}</p>
+        <p class="text-oneui-blue dark:text-blue-300 font-bold">🔵 ${formatGregDate(gr)} &nbsp;•&nbsp; <span class="text-oneui-hijri dark:text-emerald-300">🟢 ${formatHijriDate(hi)}</span></p>
+      `;
+
+      const delBtn = document.getElementById('btnDeleteEvent');
+
+      if (editEventId) {
+        const ev = state.userEvents.find(e => e.id === editEventId);
+        if (!ev) return;
+        document.getElementById('eventModalTitle').textContent = 'تعديل الحدث';
+        document.getElementById('eventIdInput').value = ev.id;
+        document.getElementById('eventTitleInput').value = ev.title;
+        document.getElementById('eventTimeInput').value = ev.time || '';
+        document.getElementById('eventRepeatInput').value = ev.repeat || 'none';
+        document.getElementById('eventNotesInput').value = ev.notes || '';
+        selectedSticker = ev.sticker || EVENT_STICKERS[0];
+        selectedColor = ev.color || EVENT_COLORS[0];
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('eventModalTitle').textContent = 'حدث جديد';
+        document.getElementById('eventIdInput').value = '';
+        document.getElementById('eventTitleInput').value = '';
+        document.getElementById('eventTimeInput').value = '';
+        document.getElementById('eventRepeatInput').value = 'none';
+        document.getElementById('eventNotesInput').value = '';
+        selectedSticker = EVENT_STICKERS[0];
+        selectedColor = EVENT_COLORS[0];
+        delBtn.classList.add('hidden');
+      }
+
+      highlightPickers();
+      openModal('eventModal');
+      setTimeout(() => document.getElementById('eventTitleInput').focus(), 120);
+    }
+
+    /* =====================================================================
+     * 12. THREE-WAY DATE CONVERTER MODAL
+     * ===================================================================== */
+
+    function populateConverterMonthOptions() {
+      const sel = document.getElementById('convMonth');
+      if (state.convSource === 'gs') {
+        sel.innerHTML = GS_MONTHS.map(m => `<option value="${m.index}">${m.num}. ${m.name} (${m.days})</option>`).join('');
+      } else if (state.convSource === 'greg') {
+        sel.innerHTML = GREG_MONTHS_AR.map((name, i) => `<option value="${i}">${i + 1}. ${name}</option>`).join('');
+      } else {
+        sel.innerHTML = HIJRI_MONTHS_AR.map((name, i) => `<option value="${i}">${i + 1}. ${name}</option>`).join('');
+      }
+    }
+
+    function loadConverterFromDayIndex(dayIndex) {
+      state.convLastDayIndex = dayIndex;
+      populateConverterMonthOptions();
+
+      if (state.convSource === 'gs') {
+        const gs = dayIndexToGS(dayIndex);
+        document.getElementById('convDay').value = gs.day;
+        document.getElementById('convMonth').value = gs.month;
+        document.getElementById('convYear').value = gs.year;
+      } else if (state.convSource === 'greg') {
+        const gr = dayIndexToGreg(dayIndex);
+        document.getElementById('convDay').value = gr.day;
+        document.getElementById('convMonth').value = gr.month;
+        document.getElementById('convYear').value = gr.year;
+      } else {
+        const hi = dayIndexToHijri(dayIndex);
+        document.getElementById('convDay').value = hi.day;
+        document.getElementById('convMonth').value = hi.month;
+        document.getElementById('convYear').value = hi.year;
+      }
+
+      updateConverterTabsUI();
+      renderConverterOutput(dayIndex);
+    }
+
+    function updateConverterTabsUI() {
+      document.querySelectorAll('.conv-src-btn').forEach(b => {
+        const active = b.dataset.convSrc === state.convSource;
+        b.className = active
+          ? 'conv-src-btn py-2 rounded-xl text-xs font-extrabold transition bg-white dark:bg-oneui-darkCard text-oneui-blue shadow-sm'
+          : 'conv-src-btn py-2 rounded-xl text-xs font-bold transition text-slate-500 dark:text-zinc-400';
+      });
+    }
+
+    function computeConverterInput() {
+      const d = parseInt(document.getElementById('convDay').value, 10) || 1;
+      const m = parseInt(document.getElementById('convMonth').value, 10) || 0;
+      const y = parseInt(document.getElementById('convYear').value, 10) || 1;
+
+      let dayIndex;
+      if (state.convSource === 'gs') {
+        dayIndex = gsToDayIndex(y, m, d);
+      } else if (state.convSource === 'greg') {
+        dayIndex = gregToDayIndex(y, m, d);
+      } else {
+        dayIndex = hijriToDayIndex(y, m, d);
+      }
+      state.convLastDayIndex = dayIndex;
+      renderConverterOutput(dayIndex);
+    }
+
+    function renderConverterOutput(dayIndex) {
+      const gs = dayIndexToGS(dayIndex);
+      const gr = dayIndexToGreg(dayIndex);
+      const hi = dayIndexToHijri(dayIndex);
+      const wd = WEEKDAYS_AR[dayIndexToWeekday(dayIndex)];
+      const holidays = getBuiltInHolidaysForDay(dayIndex);
+
+      document.getElementById('convResultCard').innerHTML = `
+        <p class="text-xs font-extrabold text-slate-400">اليوم الموافق: <span class="text-slate-900 dark:text-white">${wd}</span></p>
+        <div class="space-y-2 text-sm">
+          <div class="flex items-center justify-between p-2.5 rounded-2xl bg-oneui-gs/10">
+            <span class="text-xs font-bold text-oneui-gs dark:text-violet-300">الجصي GS</span>
+            <span class="font-extrabold text-oneui-gs dark:text-violet-200 text-xs sm:text-sm">${formatGSDate(gs)}</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-2xl bg-oneui-blue/10">
+            <span class="text-xs font-bold text-oneui-blue dark:text-blue-300">الميلادي</span>
+            <span class="font-extrabold text-oneui-blue dark:text-blue-200 text-xs sm:text-sm">${formatGregDate(gr)}</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-2xl bg-oneui-hijri/10">
+            <span class="text-xs font-bold text-oneui-hijri dark:text-emerald-300">الهجري</span>
+            <span class="font-extrabold text-oneui-hijri dark:text-emerald-200 text-xs sm:text-sm">${formatHijriDate(hi)}</span>
+          </div>
+        </div>
+        ${holidays.length ? `
+          <div class="pt-1 flex flex-wrap gap-1.5">
+            ${holidays.map(h => `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold text-white" style="background-color: ${h.color}">${h.sticker} ${escapeHtml(h.title)}</span>`).join('')}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    /* =====================================================================
+     * 13. QUICK JUMP, SEARCH & GUIDE MODALS
+     * ===================================================================== */
+
+    function openJumpModal() {
+      if (state.primaryCal === 'gs') state.jumpYear = state.gsCursor.year;
+      else if (state.primaryCal === 'greg') state.jumpYear = state.gregCursor.year;
+      else state.jumpYear = state.hijriCursor.year;
+
+      renderJumpModal();
+      openModal('jumpModal');
+    }
+
+    function renderJumpModal() {
+      const label = state.primaryCal === 'gs' ? 'الجصي GS' : (state.primaryCal === 'greg' ? 'الميلادي' : 'الهجري');
+      document.getElementById('jumpModalTitle').textContent = `اختيار الشهر والسنة (${label})`;
+      document.getElementById('jumpYearDisplay').textContent = state.jumpYear;
+
+      const months = state.primaryCal === 'gs'
+        ? GS_MONTHS.map(m => ({ idx: m.index, name: m.name, sub: `${m.days} يوم` }))
+        : (state.primaryCal === 'greg'
+          ? GREG_MONTHS_AR.map((n, i) => ({ idx: i, name: n, sub: `${i + 1}` }))
+          : HIJRI_MONTHS_AR.map((n, i) => ({ idx: i, name: n, sub: `${i + 1}` })));
+
+      const activeMonth = state.primaryCal === 'gs' ? state.gsCursor.month : (state.primaryCal === 'greg' ? state.gregCursor.month : state.hijriCursor.month);
+      const activeYear = state.primaryCal === 'gs' ? state.gsCursor.year : (state.primaryCal === 'greg' ? state.gregCursor.year : state.hijriCursor.year);
+
+      const grid = document.getElementById('jumpMonthsGrid');
+      grid.innerHTML = months.map(m => {
+        const isCur = m.idx === activeMonth && state.jumpYear === activeYear;
+        return `
+          <button data-pick-month="${m.idx}" class="p-2.5 rounded-2xl text-center transition border ${isCur ? 'bg-oneui-blue text-white border-oneui-blue font-extrabold' : 'bg-slate-50 dark:bg-zinc-800 border-transparent hover:border-oneui-blue font-bold'}">
+            <div class="text-xs truncate">${m.name}</div>
+            <div class="text-[10px] opacity-70 font-num mt-0.5">${m.sub}</div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-pick-month]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = parseInt(btn.dataset.pickMonth, 10);
+          if (state.primaryCal === 'gs') {
+            state.gsCursor = { year: state.jumpYear, month: m };
+            state.selectedDayIndex = gsToDayIndex(state.jumpYear, m, 1);
+          } else if (state.primaryCal === 'greg') {
+            state.gregCursor = { year: state.jumpYear, month: m };
+            state.selectedDayIndex = gregToDayIndex(state.jumpYear, m, 1);
+          } else {
+            state.hijriCursor = { year: state.jumpYear, month: m };
+            state.selectedDayIndex = hijriToDayIndex(state.jumpYear, m, 1);
+          }
+          syncCursorsToDayIndex(state.selectedDayIndex);
+          closeModal('jumpModal');
+          renderAll();
+        });
+      });
+    }
+
+    function runSearch(query) {
+      const q = (query || '').trim().toLowerCase();
+      const box = document.getElementById('searchResults');
+      const todayIdx = getLiveTodayDayIndex();
+
+      const matches = [];
+      const seenGov = new Set();
+
+      const startScan = todayIdx - 180;
+      const endScan = todayIdx + 370;
+
+      for (let d = startScan; d <= endScan; d++) {
+        const evs = getAllEventsForDay(d);
+        evs.forEach(ev => {
+          if (ev.id === 'gov-holiday-span') {
+            const gsY = dayIndexToGS(d).year;
+            if (seenGov.has(gsY)) return;
+            seenGov.add(gsY);
+          }
+          const haystack = `${ev.title} ${ev.notes || ''} ${ev.category || ''}`.toLowerCase();
+          if (!q || haystack.includes(q)) {
+            matches.push({ dayIndex: d, ev });
+          }
+        });
+      }
+
+      if (!matches.length) {
+        box.innerHTML = `<p class="text-center py-8 text-xs text-slate-400">لم يتم العثور على نتائج مطابقة لـ "${escapeHtml(query)}"</p>`;
+        return;
+      }
+
+      box.innerHTML = matches.slice(0, 30).map(({ dayIndex, ev }) => {
+        const gs = dayIndexToGS(dayIndex);
+        const gr = dayIndexToGreg(dayIndex);
+        const hi = dayIndexToHijri(dayIndex);
+        return `
+          <button data-search-jump="${dayIndex}" class="w-full text-right p-3 rounded-2xl bg-slate-50 dark:bg-oneui-darkElevated hover:bg-slate-100 dark:hover:bg-zinc-700/60 transition flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-base text-white shrink-0" style="background-color: ${ev.color}">${ev.sticker || '📌'}</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-extrabold text-xs sm:text-sm truncate">${escapeHtml(ev.title)}</p>
+              <p class="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">${formatGSDate(gs)} • ${formatGregDate(gr)} • ${formatHijriDate(hi)}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      box.querySelectorAll('[data-search-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dIdx = parseInt(btn.dataset.searchJump, 10);
+          state.selectedDayIndex = dIdx;
+          syncCursorsToDayIndex(dIdx);
+          state.view = 'month';
+          closeModal('searchModal');
+          renderAll();
+        });
+      });
+    }
+
+    function renderGsGuide() {
+      const box = document.getElementById('gsGuideMonthsList');
+      box.innerHTML = GS_MONTHS.map(m => `
+        <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-oneui-darkElevated border border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-2 ${m.subParts ? 'sm:col-span-2' : ''}">
+          <div>
+            <p class="font-extrabold text-xs">${m.num}. ${m.name} <span class="text-slate-400 font-normal">(${m.group})</span></p>
+            ${m.subParts ? `<p class="text-[11px] text-oneui-gs dark:text-violet-300 mt-0.5">راغنر واحد (٢٠) • راغنر اثنين (٣٠) • أودين (١٩)</p>` : ''}
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-oneui-gs/10 text-oneui-gs dark:text-violet-300 font-extrabold text-xs font-num shrink-0">${m.days} يوم</span>
+        </div>
+      `).join('');
+    }
+
+    /* =====================================================================
+     * 14. PWA & MOBILE WEB APP SETUP (ICON + MANIFEST + INSTALL PROMPT)
+     * ===================================================================== */
+
+    let deferredInstallPrompt = null;
+
+    function setupPWA() {
+      try {
+        // Generate crisp 512x512 PNG icon dynamically for iOS & Android Home Screen
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        // Rounded gradient background
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#6C5CE7');
+        grad.addColorStop(1, '#0072DE');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(0, 0, 512, 512, 112) : ctx.rect(0, 0, 512, 512);
+        ctx.fill();
+
+        // Top calendar rings
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(108, 72, 46, 78, 23) : ctx.rect(108, 72, 46, 78);
+        ctx.roundRect ? ctx.roundRect(358, 72, 46, 78, 23) : ctx.rect(358, 72, 46, 78);
+        ctx.fill();
+
+        // "GS" monogram
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 205px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('GS', 256, 305);
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+
+        // Attach apple-touch-icon for iOS Safari
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        appleIcon.href = pngDataUrl;
+        document.head.appendChild(appleIcon);
+
+        // Attach dynamic Web App Manifest if no external manifest.json is linked
+        if (!document.querySelector('link[rel="manifest"]')) {
+          const manifestObj = {
+            name: 'التقويم الجصي الشامل (GS)',
+            short_name: 'التقويم الجصي',
+            description: 'التقويم الجصي والميلادي والهجري بتصميم سامسونج One UI',
+            start_url: location.href,
+            display: 'standalone',
+            background_color: '#F2F2F7',
+            theme_color: '#0072DE',
+            dir: 'rtl',
+            lang: 'ar',
+            icons: [
+              { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          manifestLink.href = URL.createObjectURL(blob);
+          document.head.appendChild(manifestLink);
+        }
+      } catch (e) {}
+
+      // Listen for native Android/Chrome install prompt (when hosted with sw.js + manifest.json)
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const nativeBtn = document.getElementById('btnNativeInstallPrompt');
+        if (nativeBtn) nativeBtn.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        showToast('تم تثبيت التقويم الجصي على جهازك بنجاح 🎉');
+      });
+
+      // Auto-register sw.js if present on host (enables full offline mode)
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    /* =====================================================================
+     * 15. UI UTILITIES (MODALS, DRAWER, THEME, SWIPE, TOAST)
+     * ===================================================================== */
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openDrawer() {
+      const backdrop = document.getElementById('drawerBackdrop');
+      const drawer = document.getElementById('sideDrawer');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeDrawer() {
+      const backdrop = document.getElementById('drawerBackdrop');
+      const drawer = document.getElementById('sideDrawer');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => backdrop.classList.add('hidden'), 260);
+    }
+
+    function applyTheme() {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = state.theme === 'dark' || (state.theme === 'system' && prefersDark);
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('iconSun').classList.toggle('hidden', !isDark);
+      document.getElementById('iconMoon').classList.toggle('hidden', isDark);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function bindSwipe(el) {
+      if (!el) return;
+      let startX = 0, startY = 0;
+      el.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      el.addEventListener('touchend', e => {
+        if (e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          navigatePeriod(dx > 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    }
+
+    function toggleCalendarVisibility(calKey) {
+      const map = { gs: 'showGS', greg: 'showGreg', hijri: 'showHijri' };
+      const prop = map[calKey];
+      const visibleCount = (state.showGS ? 1 : 0) + (state.showGreg ? 1 : 0) + (state.showHijri ? 1 : 0);
+
+      if (state[prop] && visibleCount === 1) {
+        showToast('يجب إبقاء تقويم واحد ظاهر على الأقل');
+        renderHeaderAndControls();
+        return;
+      }
+
+      state[prop] = !state[prop];
+      ensureAtLeastOneCalendarVisible();
+      saveState();
+      renderAll();
+    }
+
+    function setPrimaryCalendar(calKey) {
+      state.primaryCal = calKey;
+      if (calKey === 'gs') state.showGS = true;
+      if (calKey === 'greg') state.showGreg = true;
+      if (calKey === 'hijri') state.showHijri = true;
+      syncCursorsToDayIndex(state.selectedDayIndex);
+      saveState();
+      renderAll();
+    }
+
+    /* =====================================================================
+     * 16. EVENT LISTENERS SETUP
+     * ===================================================================== */
+
+    function setupInteractions() {
+      document.getElementById('btnOpenDrawer').addEventListener('click', openDrawer);
+      document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+      document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+      document.getElementById('btnGoToday').addEventListener('click', goToToday);
+      document.getElementById('btnPrevPeriod').addEventListener('click', () => navigatePeriod(-1));
+      document.getElementById('btnNextPeriod').addEventListener('click', () => navigatePeriod(1));
+      document.getElementById('btnMonthYearTitle').addEventListener('click', openJumpModal);
+
+      document.querySelectorAll('.cal-chip').forEach(btn => {
+        btn.addEventListener('click', () => toggleCalendarVisibility(btn.dataset.calToggle));
+      });
+
+      document.getElementById('btnCyclePrimary').addEventListener('click', () => {
+        const order = ['gs', 'greg', 'hijri'];
+        const next = order[(order.indexOf(state.primaryCal) + 1) % 3];
+        setPrimaryCalendar(next);
+        const names = { gs: 'الجصي (GS)', greg: 'الميلادي', hijri: 'الهجري' };
+        showToast(`التقويم الرئيسي الآن: ${names[next]}`);
+      });
+
+      document.querySelectorAll('.view-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.view = tab.dataset.view;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.drawer-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.drawerView;
+          closeDrawer();
+          renderAll();
+        });
+      });
+
+      document.getElementById('toggleGS').addEventListener('change', () => toggleCalendarVisibility('gs'));
+      document.getElementById('toggleGreg').addEventListener('change', () => toggleCalendarVisibility('greg'));
+      document.getElementById('toggleHijri').addEventListener('change', () => toggleCalendarVisibility('hijri'));
+
+      document.getElementById('toggleHolidays').addEventListener('change', e => {
+        state.showHolidays = e.target.checked;
+        saveState();
+        renderAll();
+      });
+
+      document.querySelectorAll('.primary-cal-btn').forEach(btn => {
+        btn.addEventListener('click', () => setPrimaryCalendar(btn.dataset.primaryCal));
+      });
+
+      document.getElementById('btnHijriMinus').addEventListener('click', () => {
+        if (state.hijriOffset > -2) {
+          state.hijriOffset -= 1;
+          hijriCache.clear();
+          syncCursorsToDayIndex(state.selectedDayIndex);
+          saveState();
+          renderAll();
+        }
+      });
+      document.getElementById('btnHijriPlus').addEventListener('click', () => {
+        if (state.hijriOffset < 2) {
+          state.hijriOffset += 1;
+          hijriCache.clear();
+          syncCursorsToDayIndex(state.selectedDayIndex);
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById('selectWeekStart').addEventListener('change', e => {
+        state.weekStart = parseInt(e.target.value, 10);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btnToggleTheme').addEventListener('click', () => {
+        const isCurrentlyDark = document.documentElement.classList.contains('dark');
+        state.theme = isCurrentlyDark ? 'light' : 'dark';
+        applyTheme();
+        saveState();
+      });
+
+      document.getElementById('fabAddEvent').addEventListener('click', () => openEventModal(state.selectedDayIndex));
+      document.getElementById('btnAddEventForSelected').addEventListener('click', () => openEventModal(state.selectedDayIndex));
+
+      // Install Web App Modal & Native Prompt
+      document.getElementById('btnInstallApp').addEventListener('click', async () => {
+        closeDrawer();
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') deferredInstallPrompt = null;
+        } else {
+          openModal('installModal');
+        }
+      });
+      document.getElementById('btnNativeInstallPrompt').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        closeModal('installModal');
+      });
+
+      document.getElementById('eventForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('eventTitleInput').value.trim();
+        if (!title) return;
+
+        const existingId = document.getElementById('eventIdInput').value;
+        const dayIndex = parseInt(document.getElementById('eventDayIndexInput').value, 10);
+        const time = document.getElementById('eventTimeInput').value;
+        const repeat = document.getElementById('eventRepeatInput').value;
+        const notes = document.getElementById('eventNotesInput').value.trim();
+
+        if (existingId) {
+          const idx = state.userEvents.findIndex(ev => ev.id === existingId);
+          if (idx !== -1) {
+            state.userEvents[idx] = { ...state.userEvents[idx], title, dayIndex, time, repeat, notes, sticker: selectedSticker, color: selectedColor };
+          }
+          showToast('تم تحديث الحدث');
+        } else {
+          state.userEvents.push({
+            id: 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            title, dayIndex, time, repeat, notes,
+            sticker: selectedSticker,
+            color: selectedColor
+          });
+          showToast('تمت إضافة الحدث بنجاح');
+        }
+
+        saveState();
+        closeModal('eventModal');
+        renderAll();
+      });
+
+      document.getElementById('btnDeleteEvent').addEventListener('click', () => {
+        const id = document.getElementById('eventIdInput').value;
+        if (!id) return;
+        state.userEvents = state.userEvents.filter(ev => ev.id !== id);
+        saveState();
+        closeModal('eventModal');
+        renderAll();
+        showToast('تم حذف الحدث');
+      });
+
+      document.getElementById('btnOpenConverter').addEventListener('click', () => {
+        state.convSource = state.primaryCal;
+        loadConverterFromDayIndex(state.selectedDayIndex);
+        openModal('converterModal');
+      });
+
+      document.querySelectorAll('.conv-src-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.convSource = btn.dataset.convSrc;
+          loadConverterFromDayIndex(state.convLastDayIndex);
+        });
+      });
+
+      ['convDay', 'convMonth', 'convYear'].forEach(id => {
+        document.getElementById(id).addEventListener('input', computeConverterInput);
+        document.getElementById(id).addEventListener('change', computeConverterInput);
+      });
+
+      document.getElementById('btnJumpConverted').addEventListener('click', () => {
+        state.selectedDayIndex = state.convLastDayIndex;
+        syncCursorsToDayIndex(state.selectedDayIndex);
+        state.view = 'month';
+        closeModal('converterModal');
+        renderAll();
+        showToast('تم الانتقال إلى التاريخ المحدد');
+      });
+
+      document.getElementById('jumpYearPrev').addEventListener('click', () => {
+        state.jumpYear -= 1;
+        if (state.primaryCal === 'gs' && state.jumpYear === 0) state.jumpYear = -1;
+        renderJumpModal();
+      });
+      document.getElementById('jumpYearNext').addEventListener('click', () => {
+        state.jumpYear += 1;
+        if (state.primaryCal === 'gs' && state.jumpYear === 0) state.jumpYear = 1;
+        renderJumpModal();
+      });
+
+      document.getElementById('btnOpenSearch').addEventListener('click', () => {
+        openModal('searchModal');
+        const input = document.getElementById('searchInput');
+        input.value = '';
+        runSearch('');
+        setTimeout(() => input.focus(), 100);
+      });
+      document.getElementById('searchInput').addEventListener('input', e => runSearch(e.target.value));
+
+      document.getElementById('btnOpenGsGuide').addEventListener('click', () => {
+        closeDrawer();
+        renderGsGuide();
+        openModal('gsGuideModal');
+      });
+      document.getElementById('btnGsClockInfo').addEventListener('click', () => {
+        renderGsGuide();
+        openModal('gsGuideModal');
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+      ['eventModal', 'converterModal', 'jumpModal', 'searchModal', 'gsGuideModal', 'installModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', e => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeDrawer();
+          ['eventModal', 'converterModal', 'jumpModal', 'searchModal', 'gsGuideModal', 'installModal'].forEach(closeModal);
+        }
+      });
+    }
+
+    /* =====================================================================
+     * 17. BOOTSTRAP APPLICATION
+     * ===================================================================== */
+
+    function initApp() {
+      loadState();
+      applyTheme();
+      setupPWA();
+      initEventPickers();
+      setupInteractions();
+
+      const todayIdx = getLiveTodayDayIndex();
+      state.selectedDayIndex = todayIdx;
+      syncCursorsToDayIndex(todayIdx);
+
+      renderAll();
+      updateLiveGsClock();
+      setInterval(updateLiveGsClock, 1000);
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
